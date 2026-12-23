@@ -65,12 +65,17 @@ def render_header(d: Digest) -> list[str]:
             pace = f" ({r['goal_pace']}/km)" if r.get("goal_pace") else ""
             goal.append(f"{r['goal_min']:g} 分{pace}")
         if d.goal_days_left is not None:
-            goal.append(f"剩 {d.goal_days_left} 天")
+            goal.append(f"剩 {d.goal_days_left} 天" if d.goal_days_left >= 0 else r.get("result") or "已完賽")
         lines.append(f"目標　{r['name']} {md(r['date'])} · " + " · ".join(goal))
 
     if d.interim_races:
         parts = [f"{r['name']} {md(r['date'])} ({r.get('role', '')})" for r in d.interim_races]
         lines.append("期中　" + " · ".join(parts))
+
+    past = [c for c in d.cycles if c.status == "done" and c.race]
+    if past:
+        r = past[-1].race
+        lines.append(f"上期　{past[-1].name}週期 {md(past[-1].start)}-{md(past[-1].end)} · 結果 {r.get('result') or '--'}")
 
     w = d.current_week
     if w:
@@ -117,7 +122,13 @@ def render_weeks(d: Digest) -> list[str]:
         lines.append("（這段期間沒有對應到 plan.json 的週次）")
         return lines
 
+    names = {c.id: c for c in d.cycles}
+    shown = None
     for w in d.weeks:
+        if w.cycle != shown and w.cycle in names:       # 每個備賽週期分開，週次各自從 W1 起算
+            c = names[w.cycle]
+            lines.append(f"【{c.name}週期 {md(c.start)}-{md(c.end)}】")
+        shown = w.cycle
         parts = [f"{c} {w.by_class.get(c, 0):g}" if w.by_class.get(c, 0) == 0
                  else f"{c} {w.by_class[c]:.1f}"
                  for c in CLASS_ORDER if w.by_class.get(c, 0) > 0]
@@ -184,7 +195,12 @@ def render_activity(a, paces: dict) -> list[str]:
 
 def render_days(d: Digest) -> list[str]:
     lines = ["", "--- 每日明細 ---"]
+    shown = None
     for day in d.days:
+        c = next((c for c in d.cycles if c.start <= day.date <= c.end), None)
+        if c and c.id != shown:
+            lines += [f"【{c.name}週期】", ""]
+            shown = c.id
         stamp = f"{md(day.date)} {day.weekday} "
         if day.activities:
             blocks = []

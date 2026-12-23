@@ -9,11 +9,12 @@
 /* ---------- 色彩：dataviz 參考調色盤，光暗兩組都跑過驗證 ---------- */
 :root {
   color-scheme: light;
-  --page: #f9f9f7;  --surface: #fcfcfb;
-  --ink: #0b0b0b;   --ink-2: #52514e;  --muted: #898781;
-  --grid: #e1e0d9;  --axis: #c3c2b7;   --border: rgba(11,11,11,.10);
+  --page: #f5f7fb;  --surface: #ffffff;
+  --ink: #0d1626;   --ink-2: #47536a;  --muted: #6b778c;
+  --grid: #e3e8f0;  --axis: #bcc6d6;   --border: rgba(13,22,38,.10);
+  --gold: #8a5a00;  --shadow: 0 1px 2px rgba(13,22,38,.05), 0 8px 24px -12px rgba(13,22,38,.14);
   --c1:#2a78d6; --c2:#eb6834; --c3:#1baf7a; --c4:#eda100; --c5:#e87ba4; --c6:#008300;
-  --c0:#a8a69f;                                   /* 交叉訓練 / 未分類：中性 */
+  --c0:#9aa5b6;                                   /* 交叉訓練 / 未分類：中性 */
   --accent: var(--c1); --accent-soft: #cde2fb;
   --good:#0ca30c; --warn:#fab219; --serious:#ec835a; --critical:#d03b3b;
   --wash: rgba(42,120,214,.10);
@@ -21,22 +22,24 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --page: #0d0d0d;  --surface: #1a1a19;
-    --ink: #ffffff;   --ink-2: #c3c2b7;  --muted: #898781;
-    --grid: #2c2c2a;  --axis: #383835;   --border: rgba(255,255,255,.10);
+    --page: #070d18;  --surface: #0f1828;
+    --ink: #f3f6fc;   --ink-2: #b8c3d6;  --muted: #8593ab;
+    --grid: #1e2a3f;  --axis: #34435e;   --border: rgba(190,210,255,.11);
+    --gold: #ffd98f;  --shadow: 0 1px 0 rgba(255,255,255,.03) inset, 0 12px 32px -18px rgba(0,0,0,.8);
     --c1:#3987e5; --c2:#d95926; --c3:#199e70; --c4:#c98500; --c5:#d55181; --c6:#008300;
-    --c0:#6b6a64;
+    --c0:#64718a;
     --accent-soft: #184f95;
     --wash: rgba(57,135,229,.14);
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --page: #0d0d0d;  --surface: #1a1a19;
-  --ink: #ffffff;   --ink-2: #c3c2b7;  --muted: #898781;
-  --grid: #2c2c2a;  --axis: #383835;   --border: rgba(255,255,255,.10);
+  --page: #070d18;  --surface: #0f1828;
+  --ink: #f3f6fc;   --ink-2: #b8c3d6;  --muted: #8593ab;
+  --grid: #1e2a3f;  --axis: #34435e;   --border: rgba(190,210,255,.11);
+  --gold: #ffd98f;  --shadow: 0 1px 0 rgba(255,255,255,.03) inset, 0 12px 32px -18px rgba(0,0,0,.8);
   --c1:#3987e5; --c2:#d95926; --c3:#199e70; --c4:#c98500; --c5:#d55181; --c6:#008300;
-  --c0:#6b6a64;
+  --c0:#64718a;
   --accent-soft: #184f95;
   --wash: rgba(57,135,229,.14);
 }
@@ -49,12 +52,12 @@ body {
   font: 15px/1.5 system-ui, -apple-system, "Segoe UI", "Noto Sans TC", "PingFang TC", sans-serif;
   -webkit-text-size-adjust: 100%;
 }
-main { max-width: 1040px; margin: 0 auto; padding: 16px 16px 64px; }
-h1 { font-size: 22px; margin: 0; font-weight: 650; letter-spacing: -.01em; }
-h2 { font-size: 16px; margin: 32px 0 12px; font-weight: 650; color: var(--ink);
+main { max-width: 1040px; margin: 0 auto; padding: 24px 16px 96px; }
+h1 { font-size: 24px; margin: 0; font-weight: 700; letter-spacing: -.01em; }
+h2 { font-size: 18px; margin: 40px 0 14px; font-weight: 650; color: var(--ink);
      display:flex; align-items:baseline; gap:12px; }
 h2 small { font-weight: 400; color: var(--muted); font-size: 13px; }
-.card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow); }
 .muted { color: var(--muted); }
 .ink2 { color: var(--ink-2); }
 .num { font-variant-numeric: tabular-nums; }
@@ -73,6 +76,23 @@ label.check input { accent-color: var(--accent); width:16px; height:16px; margin
 /* ---------- 檔頭 ---------- */
 .top { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; }
 .top .range { color: var(--muted); font-size: 13px; margin-top: 2px; }
+/* 備賽週期：每場比賽是獨立的一頁，不是同一頁裡的篩選 */
+.cycles { position: relative; display: flex; gap: 4px; margin-top: 20px; padding: 5px; width: fit-content; max-width: 100%;
+          overflow-x: auto; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); }
+.cycles .pill { position: absolute; top: 5px; bottom: 5px; left: 0; width: 0; border-radius: 11px; background: var(--ink);
+}
+.cycles .pill.slide { transition: transform .45s cubic-bezier(.3,1.25,.5,1), width .45s cubic-bezier(.3,1.25,.5,1); }
+.cycles a { position: relative; flex: 1 1 auto; min-width: 150px; text-decoration: none; color: var(--ink-2); padding: 8px 16px 9px; border-radius: 11px;
+            transition: color .25s; }
+.cycles a:hover { color: var(--ink); }
+.cycles a:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.cycles a b { display:block; font-size: 16px; font-weight: 650; }
+.cycles a span { display:block; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cycles a[aria-current="page"], .cycles a[aria-current="page"] span { color: var(--surface); }
+.cycles a[aria-current="page"] span { opacity: .75; }
+.cy-head { margin-top: 22px; }
+.cy-head h2 { margin: 0; font-size: 24px; letter-spacing: -.01em; flex-wrap: wrap; gap: 2px 12px; }
+.cy-head p { margin: 4px 0 0; font-size: 13.5px; color: var(--ink-2); }
 /* 今日狀態：燈號一定搭配文字與圖示，不只靠顏色 */
 .today { padding: 14px 16px; margin-top: 16px; display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; align-items: start; }
 .today .lamp { display:flex; flex-direction:column; align-items:center; gap: 4px; min-width: 64px; padding-top: 2px; }
@@ -96,12 +116,20 @@ label.check input { accent-color: var(--accent); width:16px; height:16px; margin
 @media (max-width: 560px) { .today { grid-template-columns: 1fr; } .today .lamp { flex-direction: row; justify-content: flex-start; }
   .today .sigs, .today .why { grid-column: 1; } .today .sigs { flex-direction: column; gap: 4px; } }
 .hero { display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 16px; }
+@media (min-width: 900px) { .hero.now { grid-template-columns: 2fr 1fr 1fr 1fr; } .hero.now .tile.count { grid-column: auto; } }
+/* 比賽倒數：最大的一格 */
+.tile.count { grid-column: span 2; position: relative; overflow: hidden; }
+.tile.count .value { font-size: 52px; font-weight: 700; letter-spacing: -.03em; line-height: 1.05; margin-top: 6px; color: var(--gold); font-variant-numeric: tabular-nums; }
+.tile.count .value small { font-size: 16px; letter-spacing: 0; }
+.steps { display:flex; gap: 4px; margin-top: 14px; }
+.steps i { flex: 1; height: 6px; border-radius: 3px; background: var(--grid); }
+.steps i.done { background: var(--accent); } .steps i.now { background: var(--gold); }
 .tile { padding: 14px 16px; }
 .tile .label { font-size: 12.5px; color: var(--muted); }
-.tile .value { font-size: 26px; font-weight: 600; margin-top: 2px; line-height: 1.2; }
+.tile .value { font-size: 28px; font-weight: 650; letter-spacing: -.01em; margin-top: 2px; line-height: 1.2; }
 .tile .value small { font-size: 14px; font-weight: 400; color: var(--ink-2); margin-left: 4px; }
 .tile .sub { font-size: 13px; color: var(--ink-2); margin-top: 4px; }
-.meter { height: 6px; border-radius: 3px; background: var(--accent-soft); margin-top: 10px; overflow: hidden; }
+.meter { height: 6px; border-radius: 3px; background: var(--grid); margin-top: 10px; overflow: hidden; }
 .meter > i { display:block; height:100%; background: var(--accent); border-radius: 3px; }
 .paces { margin-top: 12px; font-size: 13.5px; color: var(--ink-2); display:flex; flex-wrap:wrap; gap: 4px 14px; }
 .paces b { color: var(--ink); font-weight: 600; margin-right: 3px; }
@@ -289,8 +317,72 @@ footer { margin-top: 40px; font-size: 12px; color: var(--muted); text-align:cent
 .later td { padding: 5px 8px; border-top: 1px solid var(--grid); vertical-align: top; }
 .later td.n { white-space: nowrap; font-weight: 600; color: var(--ink); }
 .later td.dt, .later td.km { white-space: nowrap; font-variant-numeric: tabular-nums; }
+/* ---------- 質感元件：參考 Aceternity UI 的效果，改寫成純 CSS／JS，不載入任何外部套件 ---------- */
+/* Grid and Dot Background + Spotlight：頁首的點陣與一道光 */
+body::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 620px; pointer-events: none; z-index: -1;
+  background: radial-gradient(60% 70% at 18% -10%, color-mix(in srgb, var(--accent) 24%, transparent), transparent 70%),
+              radial-gradient(color-mix(in srgb, var(--ink) 15%, transparent) 1px, transparent 1.4px) 0 0 / 22px 22px;
+  -webkit-mask-image: linear-gradient(#000, transparent); mask-image: linear-gradient(#000, transparent); }
+body { position: relative; isolation: isolate; }
+/* Glowing Effect：游標靠近時，卡片邊框亮起來 */
+.glow { position: relative; }
+.glow::after { content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1.5px; pointer-events: none; opacity: 0; transition: opacity .35s;
+  background: radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), var(--gold), var(--accent) 45%, transparent 75%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.glow.lit::after { opacity: 1; }
+/* 完賽成績：Shooting Stars 夜空底 */
+.finish { --n-ink:#f3f6fc; --n-2:#b8c3d6; --n-gold:#ffd98f; position: relative; overflow: hidden; margin-top: 18px; border-radius: 20px; color: var(--n-ink);
+  background: radial-gradient(90% 80% at 80% 0%, #1d3a63 0%, transparent 60%), linear-gradient(160deg, #13213b, #081020 75%);
+  border: 1px solid rgba(255,217,143,.22); display: grid; grid-template-columns: 1fr; gap: 28px; padding: 30px; }
+.finish.pic { grid-template-columns: minmax(0,1fr) 270px; align-items: center; }
+.finish .sky { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.finish .body { position: relative; min-width: 0; }
+.finish .ev { font-size: 13px; color: var(--n-gold); font-weight: 600; }
+.finish .time { font-size: clamp(52px, 10.5vw, 92px); font-weight: 750; letter-spacing: -.04em; line-height: 1.05; color: var(--n-gold); font-variant-numeric: tabular-nums; margin: 6px 0 4px; }
+/* Text Generate Effect：成績逐字浮現 */
+.finish .time span { display: inline-block; }
+.finish .time.gen span { animation: gen .6s both; animation-delay: calc(var(--i) * 70ms); }
+@keyframes gen { from { opacity: .15; filter: blur(10px); transform: translateY(8px); } }
+.finish .vs { font-size: 15px; } .finish .vs b { font-weight: 650; }
+.finish dl { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 0 28px; margin: 22px 0 0; padding-top: 18px; border-top: 1px solid rgba(255,255,255,.14); }
+.finish dt { grid-row: 1; font-size: 12.5px; color: var(--n-2); } .finish dd { grid-row: 2; margin: 2px 0 0; font-size: 24px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.finish .txt { margin: 18px 0 0; font-size: 13.5px; color: var(--n-2); max-width: 34em; }
+/* Comet Card：成績圖跟著游標微微傾斜、有一道反光 */
+.comet { position: relative; perspective: 900px; }
+.comet button { display: block; position: relative; width: 100%; padding: 0; border: 0; border-radius: 16px; overflow: hidden; background: none; cursor: zoom-in;
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .25s ease-out; box-shadow: 0 24px 48px -16px rgba(0,0,0,.75), 0 0 0 1px rgba(255,255,255,.14); }
+.comet button::after { content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity .3s; mix-blend-mode: overlay;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255,255,255,.85), transparent 55%); }
+.comet button:hover::after { opacity: .7; }
+.comet button:focus-visible { outline: 3px solid var(--n-gold); outline-offset: 3px; }
+.comet img { display: block; width: 100%; height: auto; }
+.comet .hint { text-align: center; font-size: 12px; color: var(--n-2); margin-top: 10px; }
+/* Animated Modal：點圖放大 */
+dialog.zoom { border: 0; padding: 0; margin: auto; background: none; max-width: min(94vw, 720px); max-height: 94vh; overflow: auto; border-radius: 16px; }
+dialog.zoom::backdrop { background: rgba(4,8,16,.78); backdrop-filter: blur(6px); }
+dialog.zoom[open] { animation: pop .35s cubic-bezier(.2,1.1,.4,1); }
+@keyframes pop { from { opacity: 0; transform: translateY(24px) scale(.94); } }
+dialog.zoom img { display: block; width: 100%; height: auto; }
+dialog.zoom button { position: fixed; top: 14px; right: 14px; width: 44px; height: 44px; padding: 0; font-size: 20px; background: #0f1828; color: #fff; border-color: rgba(255,255,255,.3); }
+/* Floating Navbar：往回捲時出現的章節捷徑 */
+.dock { position: fixed; z-index: 5; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translate(-50%, 90px); opacity: 0; visibility: hidden;
+  display: flex; gap: 2px; padding: 5px; border-radius: 999px; border: 1px solid var(--border); background: color-mix(in srgb, var(--surface) 82%, transparent);
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: 0 12px 32px -8px rgba(0,0,0,.4); transition: transform .35s, opacity .25s, visibility .35s; }
+.dock.on { transform: translate(-50%, 0); opacity: 1; visibility: visible; }
+.dock button { border: 0; background: transparent; color: var(--ink-2); padding: 9px 14px; white-space: nowrap; font-size: 14px; }
+.dock button:hover { background: color-mix(in srgb, var(--ink) 8%, transparent); color: var(--ink); }
+/* 換週期時內容淡入 */
+main.swap > :not(.top):not(.cycles):not(.dock) { animation: rise .4s both; }
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .comet button { transform: none; } }
+@media (max-width: 720px) { .finish, .finish.pic { grid-template-columns: 1fr; padding: 22px 18px; } .comet { max-width: 270px; width: 100%; margin: 0 auto; } }
 @media (max-width: 560px) {
-  main { padding: 12px 12px 48px; }
+  main { padding: 16px 12px 88px; }
+  .cycles { width: 100%; } .cycles a { min-width: 0; padding: 8px 10px 9px; } .cycles a span { white-space: normal; }
+  .tile.count { grid-column: auto; }
+  .finish dl { justify-content: space-between; gap: 0 12px; } .finish dd { font-size: 20px; }
+  .dock button { padding: 9px 11px; }
   .act { grid-template-columns: 1fr; }
   .act details { grid-column: 1; }
   .note { grid-column: 1; }
@@ -332,18 +424,24 @@ footer { margin-top: 40px; font-size: 12px; color: var(--muted); text-align:cent
     </div>
   </div>
 
-  <div class="card today" id="today" hidden></div>
+  <nav class="cycles" id="cycles" aria-label="備賽週期"></nav>
+  <div class="cy-head" id="cy-head"></div>
+
+  <div id="now-today"><div class="card today glow" id="today" hidden></div></div>
+  <div id="finish"></div>
   <div class="hero" id="hero"></div>
   <div class="paces" id="paces"></div>
 
-  <h2>接下來的課表 <small>依 plan.json</small></h2>
-  <div class="sched" id="schedule"></div>
+  <div id="now-schedule">
+    <h2>接下來的課表 <small>依 plan.json</small></h2>
+    <div class="sched" id="schedule"></div>
+  </div>
 
-  <h2>週統計 <small>點一列可篩選下面的每日明細</small></h2>
+  <h2 id="weekly">週統計 <small>點一列可篩選下面的每日明細</small></h2>
   <div class="legend" id="class-legend"></div>
   <div class="card tablewrap"><table class="weeks" id="weeks"></table></div>
 
-  <h2>趨勢</h2>
+  <h2 id="trend">趨勢</h2>
   <div class="charts" id="charts"></div>
 
   <h2 id="daily">每日明細</h2>
@@ -351,7 +449,9 @@ footer { margin-top: 40px; font-size: 12px; color: var(--muted); text-align:cent
   <div class="days" id="days"></div>
 
   <footer>產生於 <span id="gen-at">__GENERATED_AT__</span> · 資料來源 Intervals.icu · 課表 plan.json</footer>
+  <nav class="dock" id="dock" aria-label="章節捷徑"></nav>
 </main>
+<dialog class="zoom" id="zoom" aria-label="成績圖"></dialog>
 
 <script id="digest-data" type="application/json">/*__DIGEST_JSON__*/</script>
 <script>
@@ -784,45 +884,240 @@ async function initToday() {
   }
 }
 
-(function header() {
-  document.getElementById("range").textContent = `${DATA.date_from} ～ ${DATA.date_to}`;
-  const hero = document.getElementById("hero");
-  const goal = DATA.goal_race;
-  if (goal) {
-    const sub = [goal.goal_min ? `${goal.goal_min} 分` : null, goal.goal_pace ? `${goal.goal_pace}/km` : null, md(goal.date)].filter(Boolean).join(" · ");
-    hero.append(el("div", { class: "card tile" },
-      el("div", { class: "label", text: goal.name }),
-      el("div", { class: "value" }, `${DATA.goal_days_left}`, el("small", { text: "天後" })),
-      el("div", { class: "sub", text: sub })));
+// ---------- 備賽週期：每場比賽一頁 ----------
+// 換頁時，檔頭、週統計、趨勢圖、每日明細全部只用那個週期的資料；
+// 「今日狀態」和「接下來的課表」只出現在目前的週期。打開網頁一律先到目前的週期。
+const CYCLES = DATA.cycles || [];
+let CY = null;
+const inCycle = (iso) => iso >= CY.start && iso <= CY.end;
+const cycleWeeks = () => DATA.weeks.filter((w) => w.cycle === CY.id);
+const cycleDays = () => DATA.days.filter((d) => inCycle(d.date));      // 新的在前
+const cycleDaysAsc = () => daysAsc.filter((d) => inCycle(d.date));
+const weekKey = (w) => `${w.cycle}:W${w.n}`;
+const STATUS = { done: "已完成", current: "進行中", upcoming: "未開始" };
+
+function renderCycleNav() {
+  const nav = document.getElementById("cycles");
+  if (!nav.firstChild) {
+    nav.append(el("i", { class: "pill" }), ...[...CYCLES].reverse().map((c) =>           // 最新的在最左邊
+      el("a", { href: `#${c.id}` },
+        el("b", { text: c.name }),
+        el("span", { text: `${STATUS[c.status]} · 比賽 ${(c.race ? c.race.date : c.end).replaceAll("-", "/")}` }))));
+    new ResizeObserver(movePill).observe(nav);
   }
-  const w = DATA.current_week;
+  for (const a of nav.querySelectorAll("a")) {
+    if (a.hash === `#${CY.id}`) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  }
+  movePill();
+}
+function movePill() {            // 分頁底色滑到選中的那一頁
+  const a = document.querySelector('#cycles a[aria-current="page"]'), pill = document.querySelector("#cycles .pill");
+  if (!a) return;
+  pill.style.width = `${a.offsetWidth}px`;
+  pill.style.transform = `translateX(${a.offsetLeft}px)`;
+  if (!pill.classList.contains("slide")) { void pill.offsetWidth; pill.classList.add("slide"); }   // 第一次直接就位，之後換頁才滑動
+}
+
+// ---------- 質感效果（動畫都尊重系統的「減少動態效果」）----------
+const CALM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let glowFrame = 0;
+document.addEventListener("pointermove", (e) => {
+  if (e.pointerType === "touch" || glowFrame) return;
+  glowFrame = requestAnimationFrame(() => {
+    glowFrame = 0;
+    for (const c of document.querySelectorAll(".glow")) {
+      const r = c.getBoundingClientRect(), near = 40;
+      const lit = e.clientX > r.left - near && e.clientX < r.right + near && e.clientY > r.top - near && e.clientY < r.bottom + near;
+      c.classList.toggle("lit", lit);
+      if (lit) { c.style.setProperty("--mx", `${e.clientX - r.left}px`); c.style.setProperty("--my", `${e.clientY - r.top}px`); }
+    }
+  });
+});
+
+function startSky(canvas) {       // 星空加偶爾一顆流星；離開畫面或換頁就停
+  const g = canvas.getContext("2d");
+  let stars = [], w = 0, h = 0, shot = null, next = 1200, visible = false, raf = 0;
+  const size = () => {
+    const k = Math.min(devicePixelRatio || 1, 2);
+    w = canvas.clientWidth; h = canvas.clientHeight; canvas.width = w * k; canvas.height = h * k; g.setTransform(k, 0, 0, k, 0, 0);
+    stars = Array.from({ length: Math.round(w * h / 5200) }, () => ({ x: Math.random() * w, y: Math.random() * h, r: .4 + Math.random() * .9, p: Math.random() * 6.3 }));
+    draw(0);
+  };
+  const draw = (t) => {
+    g.clearRect(0, 0, w, h);
+    for (const s of stars) { g.globalAlpha = .25 + .3 * (1 + Math.sin(t / 1400 + s.p)) / 2; g.fillStyle = "#dfe9ff"; g.beginPath(); g.arc(s.x, s.y, s.r, 0, 7); g.fill(); }
+    if (shot) {
+      const k = (t - shot.t) / 900;
+      if (k >= 1) { shot = null; next = t + 3500 + Math.random() * 4000; }
+      else {
+        const x = shot.x + k * 340, y = shot.y + k * 150, tail = g.createLinearGradient(x - 90, y - 40, x, y);
+        tail.addColorStop(0, "rgba(255,217,143,0)"); tail.addColorStop(1, "rgba(255,240,205,1)");
+        g.globalAlpha = Math.sin(Math.PI * k); g.strokeStyle = tail; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x - 90, y - 40); g.lineTo(x, y); g.stroke();
+      }
+    } else if (t > next) shot = { t, x: Math.random() * w * .6, y: Math.random() * h * .35 };
+    g.globalAlpha = 1;
+  };
+  const loop = (t) => { raf = 0; if (!canvas.isConnected || !visible) return; draw(t); raf = requestAnimationFrame(loop); };
+  new ResizeObserver(size).observe(canvas);
+  if (!CALM) new IntersectionObserver((en) => { visible = en[en.length - 1].isIntersecting; if (visible && !raf) raf = requestAnimationFrame(loop); }).observe(canvas);
+}
+
+function cometCard(src, alt) {
+  const btn = el("button", { type: "button", "aria-label": `放大${alt}` }, el("img", { src, alt }));
+  if (!CALM) {
+    btn.addEventListener("pointermove", (e) => {
+      if (e.pointerType === "touch") return;
+      const r = btn.parentElement.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+      btn.style.setProperty("--ry", `${(x - .5) * 14}deg`); btn.style.setProperty("--rx", `${(.5 - y) * 10}deg`);
+      btn.style.setProperty("--gx", `${x * 100}%`); btn.style.setProperty("--gy", `${y * 100}%`);
+    });
+    btn.addEventListener("pointerleave", () => { btn.style.setProperty("--ry", "0deg"); btn.style.setProperty("--rx", "0deg"); });
+  }
+  btn.addEventListener("click", () => {
+    const d = document.getElementById("zoom");
+    d.replaceChildren(el("button", { type: "button", "aria-label": "關閉", text: "✕", onclick: () => d.close() }), el("img", { src, alt }));
+    d.onclick = (e) => { if (e.target === d) d.close(); };
+    d.showModal();
+  });
+  return el("div", { class: "comet" }, btn, el("div", { class: "hint", text: "點圖放大" }));
+}
+
+const hms = (t) => t.split(":").reduce((s, x) => s * 60 + +x, 0);
+function renderFinish() {         // 比完的週期：完賽成績（races 裡的 official、image_data）
+  const box = document.getElementById("finish"), race = CY.race;
+  box.replaceChildren();
+  if (CY.status !== "done" || !race || !race.official) return false;
+  const o = race.official, gap = race.goal_min ? hms(o.time) - race.goal_min * 60 : null;
+  const gapText = gap == null ? "" : gap <= 0 ? `達成目標 ${race.goal_min} 分` : `目標 ${race.goal_min} 分，差 ${gap >= 60 ? `${Math.floor(gap / 60)} 分 ` : ""}${gap % 60} 秒`;
+  const sky = el("canvas", { class: "sky", "aria-hidden": "true" });
+  box.append(el("section", { class: `finish${race.image_data ? " pic" : ""}`, "aria-label": "完賽成績" }, sky,
+    el("div", { class: "body" },
+      el("div", { class: "ev", text: `${race.name} · ${race.date.replaceAll("-", "/")}` }),
+      el("div", { class: "time", role: "img", "aria-label": o.time }, ...[...o.time].map((ch, i) => el("span", { style: `--i:${i}`, "aria-hidden": "true", text: ch }))),
+      el("div", { class: "vs" }, o.pace ? el("b", { text: `均速 ${o.pace}/km` }) : null, gapText ? ` · ${gapText}` : ""),
+      o.splits ? el("dl", {}, ...o.splits.flatMap(([k, v]) => [el("dt", { text: k }), el("dd", { text: v })])) : null,
+      race.note ? el("p", { class: "txt", text: race.note }) : null),
+    race.image_data ? cometCard(race.image_data, `${race.name}成績圖`) : null));
+  startSky(sky);
+  // 動畫只是裝飾：背景分頁不播，播到一半被暫停也會在 1.6 秒後直接顯示完整成績
+  const time = box.querySelector(".time");
+  if (!document.hidden) { time.classList.add("gen"); setTimeout(() => time.classList.remove("gen"), 1600); }
+  return true;
+}
+
+(function dock() {
+  const nav = document.getElementById("dock");
+  const go = (id) => () => (id ? document.getElementById(id) : document.body).scrollIntoView({ behavior: CALM ? "auto" : "smooth" });
+  nav.append(el("button", { type: "button", text: "頂端", onclick: go(null) }),
+    el("button", { type: "button", id: "dock-sched", text: "課表", onclick: go("now-schedule") }),
+    el("button", { type: "button", text: "週統計", onclick: go("weekly") }),
+    el("button", { type: "button", text: "趨勢", onclick: go("trend") }),
+    el("button", { type: "button", text: "每日", onclick: go("daily") }));
+  let last = scrollY;
+  addEventListener("scroll", () => {
+    if (Math.abs(scrollY - last) < 6) return;
+    nav.classList.toggle("on", scrollY < last && scrollY > 500);
+    last = scrollY;
+  }, { passive: true });
+})();
+
+const tile = (labelText, value, unit, ...subs) => el("div", { class: "card tile glow" },
+  el("div", { class: "label", text: labelText }),
+  el("div", { class: "value" }, String(value), unit ? el("small", { text: unit }) : null),
+  ...subs.filter(Boolean).map((x) => typeof x === "string" ? el("div", { class: "sub", text: x }) : x));
+
+function renderHeader() {
+  const done = CY.status === "done", race = CY.race, sm = CY.summary;
+  document.getElementById("range").textContent = `目前：${(CYCLES.find((c) => c.id === DATA.current_cycle) || CY).name}週期`;
+  document.getElementById("cy-head").replaceChildren(...[
+    el("h2", {}, `${CY.name}週期`, el("small", { text: `${CY.start.replaceAll("-", "/")} ～ ${CY.end.replaceAll("-", "/")}${sm ? ` · ${sm.weeks_total} 週` : ""}` })),
+    CY.note ? el("p", { text: CY.note }) : null,
+    done ? el("p", { class: "muted", text: "已完成，以下數字都用當時的配速計算。" }) : null,
+  ].filter(Boolean));
+
+  const hero = document.getElementById("hero");
+  hero.replaceChildren();
+  hero.classList.toggle("now", !done);
+  const goalText = race ? [race.goal_min ? `目標 ${race.goal_min} 分` : null, race.goal_pace ? `${race.goal_pace}/km` : null].filter(Boolean).join(" · ") : "";
+  if (renderFinish()) {
+    // 有完賽成績就用上面那一大塊，不再放小卡
+  } else if (race && done) {
+    hero.append(el("div", { class: "card tile glow" }, el("div", { class: "label", text: `${race.name} · ${md(race.date)}` }),
+      el("div", { class: "value", style: "font-size:20px", text: race.result || "已完賽" }),
+      goalText ? el("div", { class: "sub", text: goalText }) : null,
+      race.note ? el("div", { class: "sub", text: race.note }) : null));
+  } else if (race) {
+    const total = sm ? sm.weeks_total : 0, nowN = CY.current_week ? CY.current_week.n : 0;
+    const t = tile(race.name, CY.days_left, "天後", [goalText, md(race.date)].filter(Boolean).join(" · "),
+      total ? el("div", { class: "steps", role: "img", "aria-label": `第 ${nowN} 週，共 ${total} 週` },
+        ...Array.from({ length: total }, (_, i) => el("i", { class: i + 1 < nowN ? "done" : i + 1 === nowN ? "now" : "" }))) : null,
+      total && nowN ? `第 ${nowN} 週，共 ${total} 週` : null);
+    t.classList.add("count");
+    hero.append(t);
+  }
+  const w = CY.current_week;
   if (w) {
     const pct = w.target_km ? Math.min(100, w.km / w.target_km * 100) : 0;
-    hero.append(el("div", { class: "card tile" },
-      el("div", { class: "label", text: `W${w.n} ${w.phase}期 · 本週跑量` }),
-      el("div", { class: "value" }, `${n1(w.km)}`, el("small", { text: w.target_km ? `/ ${w.target_km} km` : "km" })),
-      el("div", { class: "meter" }, el("i", { style: `width:${pct}%` })),
-      w.note ? el("div", { class: "sub", text: w.note }) : null));
+    hero.append(tile(`W${w.n} ${w.phase}期 · 本週跑量`, n1(w.km), w.target_km ? `/ ${w.target_km} km` : "km",
+      el("div", { class: "meter" }, el("i", { style: `width:${pct}%` })), w.note));
   }
-  const t = DATA.trends;
-  hero.append(el("div", { class: "card tile" },
-    el("div", { class: "label", text: "CTL / ATL / TSB" }),
-    el("div", { class: "value" }, `${n0(t.ctl)}`, el("small", { text: `/ ${n0(t.atl)} / ${n0(t.tsb)}` })),
-    el("div", { class: "sub", text: t.hrv_status ? t.hrv_status.split(" — ")[0] : "體能 / 疲勞 / 狀態" })));
-  for (const r of DATA.interim_races || []) {
-    hero.append(el("div", { class: "card tile" },
+  if (sm && done) {
+    hero.append(tile("每週平均跑量", n1(sm.avg_km), "km",
+      `共 ${sm.runs} 次、${n1(sm.km)} km`, sm.peak_km ? `最高 W${sm.peak_week}：${n1(sm.peak_km)} km` : null));
+    if (sm.planned) {
+      const NAMES = ["T", "I", "M", "L", "E", "TEST"];
+      hero.append(tile("課表執行", Math.round(sm.executed / sm.planned * 100), "%",
+        `排 ${sm.planned} 天，有跑 ${sm.executed} 天`,
+        NAMES.filter((k) => sm.by_type[k]).map((k) => `${label(k)} ${sm.by_type[k][1]}/${sm.by_type[k][0]}`).join(" · ")));
+    }
+    const q = ["M", "T", "I", "R"].filter((k) => sm.quality_km[k]).map((k) => `${k} ${n1(sm.quality_km[k])}`).join(" / ");
+    if (q) hero.append(tile("質量段累計", n1(Object.values(sm.quality_km).reduce((x, y) => x + y, 0)), "km", q));
+    if (sm.ctl_start != null) hero.append(tile("CTL 體能", `${n0(sm.ctl_start)}→${n0(sm.ctl_end)}`, null, `最高 ${n0(sm.ctl_peak)}`));
+    if (sm.longest) hero.append(tile("最長單次", n1(sm.longest[0]), "km", `${sm.longest[1]} 分 · ${md(sm.longest[2])}`));
+  } else {
+    const t = CY.trends;
+    hero.append(tile("CTL / ATL / TSB", n0(t.ctl), `/ ${n0(t.atl)} / ${n0(t.tsb)}`,
+      t.hrv_status ? t.hrv_status.split(" — ")[0] : "體能 / 疲勞 / 狀態"));
+    const prev = CYCLES[CYCLES.indexOf(CY) - 1];
+    if (sm && sm.target_avg_km && prev && prev.summary && prev.summary.avg_km) {
+      const diff = Math.round((sm.target_avg_km / prev.summary.avg_km - 1) * 100);
+      hero.append(tile("計畫每週平均", n1(sm.target_avg_km), "km",
+        `${prev.name}實際 ${n1(prev.summary.avg_km)} km，${diff >= 0 ? "多" : "少"} ${Math.abs(diff)}%`,
+        `最大週 ${sm.target_peak_km} km`));
+    }
+  }
+  for (const r of CY.interim_races || []) {
+    hero.append(el("div", { class: "card tile glow" },
       el("div", { class: "label", text: `${r.role || "期中"} · ${md(r.date)}` }),
       el("div", { class: "value", style: "font-size:18px", text: r.name }),
+      r.result ? el("div", { class: "sub", text: `結果 ${r.result}` }) : null,
       r.note ? el("div", { class: "sub", text: r.note }) : null));
   }
   const paces = document.getElementById("paces");
+  paces.replaceChildren();
   for (const k of ["E", "M", "T", "I", "R"]) {
-    const p = DATA.paces[k]; if (!p) continue;
+    const p = CY.paces[k]; if (!p) continue;
     const v = p.target || (p.min && p.max ? `${p.min}-${p.max}` : p.min || p.max);
     paces.append(el("span", {}, el("b", { text: k }), v || "--"));
   }
-  if (DATA.vdot && DATA.vdot.current) paces.append(el("span", { class: "muted", text: `VDOT ${DATA.vdot.current}` }));
-})();
+  if (CY.vdot && CY.vdot.current) paces.append(el("span", { class: "muted", text: `VDOT ${CY.vdot.current}` }));
+}
+
+function showCycle(id) {
+  const next = CYCLES.find((c) => c.id === id) || CYCLES.find((c) => c.id === DATA.current_cycle) || CYCLES[CYCLES.length - 1];
+  if (!next) return;
+  CY = next;
+  const isNow = CY.id === DATA.current_cycle;
+  document.getElementById("now-today").hidden = !isNow;
+  document.getElementById("now-schedule").hidden = !isNow;
+  document.getElementById("dock-sched").hidden = !isNow;
+  if (!cycleWeeks().some((w) => weekKey(w) === state.week)) state.week = "all";
+  renderCycleNav(); renderHeader(); renderWeeks(); renderCharts(); renderFilters(); renderDays();
+}
+window.addEventListener("hashchange", () => { showCycle(location.hash.slice(1)); window.scrollTo(0, 0);
+  const m = document.getElementById("app-root");
+  m.classList.remove("swap"); void m.offsetWidth; m.classList.add("swap");
+  setTimeout(() => m.classList.remove("swap"), 500); });
 
 // ---------- 接下來的課表 ----------
 // 依打開網頁當下的台灣日期，從今天往後列到 plan.json 排到的最後一天；更後面只有週期大綱
@@ -883,14 +1178,16 @@ const state = { week: "all", hideRest: false, flagsOnly: false, openLaps: false 
 try { Object.assign(state, JSON.parse(localStorage.getItem("filters") || "{}")); } catch (_) {}
 const saveState = () => { try { localStorage.setItem("filters", JSON.stringify(state)); } catch (_) {} };
 
-(function weeks() {
+function renderWeeks() {
   const legend = document.getElementById("class-legend");
+  legend.replaceChildren();
   for (const c of CLASS_ORDER) legend.append(el("span", {}, el("i", { style: `background:${color(c)}` }), label(c)));
   const table = document.getElementById("weeks");
+  table.replaceChildren();
   table.append(el("thead", {}, el("tr", {},
     ...["週", "日期", "跑量", "強度分布", "負荷", "CTL", "課表", "提醒"].map(h => el("th", { text: h })))));
   const body = el("tbody");
-  for (const w of DATA.weeks) {
+  for (const w of cycleWeeks()) {
     const seg = CLASS_ORDER.filter(c => (w.by_class[c] || 0) > 0);
     const bar = el("div", { class: "bar" }, ...seg.map(c => el("i", { style: `width:${w.by_class[c] / w.km * 100}%;background:${color(c)}`, title: `${label(c)} ${n1(w.by_class[c])} km` })));
     const txt = seg.map(c => `${c} ${n1(w.by_class[c])}`).join(" / ") || "—";
@@ -903,7 +1200,7 @@ const saveState = () => { try { localStorage.setItem("filters", JSON.stringify(s
     const kmCell = w.in_progress
       ? el("td", { class: "num" }, el("b", { text: n1(w.km) }), el("span", { class: "muted", text: w.target_km ? ` / ${w.target_km}` : "" }))
       : el("td", { class: "num" }, el("b", { text: n1(w.km) }));
-    const tr = el("tr", { "data-week": `W${w.n}`, tabindex: 0, role: "button" },
+    const tr = el("tr", { "data-week": weekKey(w), tabindex: 0, role: "button" },
       el("td", {}, el("b", { text: `W${w.n}` }), el("div", { class: "muted", style: "font-size:12px", text: w.phase })),
       el("td", { class: "num", text: `${md(w.start)}–${md(w.end)}` }),
       kmCell,
@@ -914,13 +1211,13 @@ const saveState = () => { try { localStorage.setItem("filters", JSON.stringify(s
       el("td", { class: "notes" }, plan, planNotes ? el("div", { class: "muted", text: planNotes }) : null),
       el("td", { class: "notes" }, ...w.warnings.map(x => el("div", { class: "flag serious" }, el("span", { class: "ico", text: "⚠" }), el("span", { text: x })))),
     );
-    const pick = () => { state.week = state.week === `W${w.n}` ? "all" : `W${w.n}`; saveState(); renderFilters(); renderDays(); document.getElementById("daily").scrollIntoView({ behavior: "smooth", block: "start" }); };
+    const pick = () => { state.week = state.week === weekKey(w) ? "all" : weekKey(w); saveState(); renderFilters(); renderDays(); document.getElementById("daily").scrollIntoView({ behavior: "smooth", block: "start" }); };
     tr.addEventListener("click", pick);
     tr.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
     body.append(tr);
   }
   table.append(body);
-})();
+}
 function syncWeekRows() {
   for (const tr of document.querySelectorAll("table.weeks tbody tr"))
     tr.setAttribute("aria-selected", tr.dataset.week === state.week ? "true" : "false");
@@ -1132,7 +1429,7 @@ function renderCharts() {
   INFO_HIDERS.length = 0;
   const box = document.getElementById("charts");
   box.replaceChildren();
-  const wd = daysAsc.filter(d => d.wellness);
+  const wd = cycleDaysAsc().filter(d => d.wellness);
   const pick = (k) => wd.map(d => [d.date, d.wellness[k]]);
 
   chart(box, { title: "體能 / 疲勞 / 狀態", unit: "CTL · ATL · TSB", zero: true,
@@ -1142,7 +1439,7 @@ function renderCharts() {
       { name: "TSB 狀態", color: "var(--c3)", kind: "line", points: pick("tsb"), info: LOAD_INFO.tsb },
     ] });
 
-  const bl = DATA.trends.hrv_baseline;
+  const bl = CY.trends.hrv_baseline;
   chart(box, { title: "HRV", unit: bl ? `ms · 基線 ${bl[0]}–${bl[1]}` : "ms",
     band: bl && bl.length === 2 ? { lo: bl[0], hi: bl[1] } : null, yFmt: n0,
     series: [
@@ -1157,9 +1454,9 @@ function renderCharts() {
     ] });
 
   // E 配速 @ 固定心率：有氧體能進步最可靠的指標。落在心率窗內的點是主角，其餘 E 跑當背景。
-  const [lo, hi] = DATA.trends.e_hr_window;
-  const minKm = DATA.trends.e_min_km || 0;   // 熱身 / 緩和片段不列入
-  const eRuns = daysAsc.flatMap(d => d.activities.filter(a => a.is_run && a.cls === "E" && a.pace_s && a.hr_avg && a.km >= minKm).map(a => [d.date, a]));
+  const [lo, hi] = CY.trends.e_hr_window;
+  const minKm = CY.trends.e_min_km || 0;   // 熱身 / 緩和片段不列入
+  const eRuns = cycleDaysAsc().flatMap(d => d.activities.filter(a => a.is_run && a.cls === "E" && a.pace_s && a.hr_avg && a.km >= minKm).map(a => [d.date, a]));
   const inWin = eRuns.filter(([, a]) => a.hr_avg >= lo && a.hr_avg <= hi);
   const outWin = eRuns.filter(([, a]) => !(a.hr_avg >= lo && a.hr_avg <= hi));
   const tipOf = (rows) => new Map(rows.map(([d, a]) => [d, `均心 ${a.hr_avg} · ${n1(a.km)}km`]));
@@ -1169,7 +1466,6 @@ function renderCharts() {
       { name: "其他 E 跑", color: "var(--c1)", kind: "dots", emphasis: false, points: outWin.map(([d, a]) => [d, a.pace_s]), tip: tipOf(outWin) },
     ] });
 }
-renderCharts();
 
 // ---------- 篩選列 ----------
 function renderFilters() {
@@ -1179,7 +1475,7 @@ function renderFilters() {
   const chip = (key, text) => el("button", { type: "button", class: "chip", "aria-pressed": String(state.week === key), text,
     onclick: () => { state.week = key; saveState(); renderFilters(); renderDays(); } });
   weeks.append(chip("all", "全部"));
-  for (const w of DATA.weeks) weeks.append(chip(`W${w.n}`, `W${w.n}`));
+  for (const w of cycleWeeks()) weeks.append(chip(weekKey(w), `W${w.n}`));
   const toggle = (key, text) => el("label", { class: "check" },
     el("input", { type: "checkbox", ...(state[key] ? { checked: "" } : {}), onchange: (e) => { state[key] = e.target.checked; saveState(); renderDays(); } }), text);
   box.append(weeks, el("span", { class: "sep" }), el("div", { class: "grp" },
@@ -1189,13 +1485,13 @@ function renderFilters() {
 
 // ---------- 每日明細 ----------
 function weekOf(date) {
-  const w = DATA.weeks.find(w => w.start <= date && date <= w.end);
-  return w ? `W${w.n}` : null;
+  const w = cycleWeeks().find(w => w.start <= date && date <= w.end);
+  return w ? weekKey(w) : null;
 }
 function renderDays() {
   const box = document.getElementById("days");
   box.replaceChildren();
-  let days = DATA.days;
+  let days = cycleDays();
   if (state.week !== "all") days = days.filter(d => weekOf(d.date) === state.week);
   if (state.hideRest) days = days.filter(d => d.activities.length);
   if (state.flagsOnly) days = days.filter(d => d.activities.some(a => a.flags.length) || (d.hrv_note && !d.hrv_repeat && ["warn", "alert"].includes(d.hrv_level)) || d.deviation);
@@ -1305,8 +1601,7 @@ function activityBlock(a, opts = {}) {
   if (ICU || a.description || noteStore.get(a.id) !== undefined) block.append(noteBlock(a));
   return block;
 }
-renderFilters();
-renderDays();
+showCycle(location.hash.slice(1));
 renderSchedule();
 initToday();      // 放最後：要用到上面宣告的 state、noteStore、activityBlock
 </script>

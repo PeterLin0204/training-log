@@ -42,7 +42,7 @@ python digest.py --format json --out docs/data.json    # 純資料
 | `docs/index.html` | 本機產生的網頁（不進 repo） |
 | `.github/workflows/update.yml` | 產生加密網頁部署到 GitHub Pages，並把文字摘要推到私人 repo `training-data` |
 | `.github/training-data/README.md` | `training-data` 的說明檔（給 Claude 看的閱讀指引） |
-| `plan.json` | 週期設定：賽事、配速、rules、weeks、sessions |
+| `plan.json` | 設定：賽事、目前的配速、rules、cycles（每場比賽的備賽週期與週次）、sessions（每天的課） |
 | `sample/` | 實際 API 回傳的原始 JSON，寫解析時的對照組（不進 repo） |
 
 `icu.py` 與 `transform.py` 不知道輸出長什麼樣子；文字版和網頁版共用同一份資料結構。
@@ -50,7 +50,7 @@ python digest.py --format json --out docs/data.json    # 純資料
 ## 網頁版
 
 ```bash
-python digest.py --weeks 8 --format html --out docs/index.html
+python digest.py --all-cycles --format html --out docs/index.html
 ```
 
 產生的是**一個自足的 HTML 檔**，資料直接內嵌，沒有外部依賴、不打任何 API，

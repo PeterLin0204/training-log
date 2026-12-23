@@ -10,5 +10,7 @@ digest.txt
 # 上線版由 GitHub Actions 產生、加密後直接部署到 Pages。
 docs/
 site/
+# 比賽成績圖（有本名），正本在私人 repo training-data 的 races/
+private/
 # 原始 API 回應，含地點與健康資料
 sample/

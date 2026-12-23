@@ -5,6 +5,7 @@
     python digest.py --from 2026-08-10 --to 2026-08-26
     python digest.py --out digest.txt
     python digest.py --format html --out docs/index.html   # 互動網頁；.env 有 DIGEST_PASSWORD 就會加密
+    python digest.py --all-cycles --format html --out docs/index.html   # 網頁含所有備賽週期
     python digest.py --format json --out docs/data.json    # 純資料
 """
 
@@ -14,6 +15,7 @@ import argparse
 import datetime as dt
 import os
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import icu
@@ -32,6 +34,8 @@ def parse_args(argv=None):
     )
     p.add_argument("--weeks", type=int, default=4, help="往回抓幾週（預設 4）")
     p.add_argument("--from", dest="date_from", metavar="YYYY-MM-DD", help="起始日期")
+    p.add_argument("--all-cycles", action="store_true",
+                   help="從 plan.json 第一個備賽週期的第一天開始（網頁用，才能逐週期回顧）")
     p.add_argument("--to", dest="date_to", metavar="YYYY-MM-DD", help="結束日期")
     p.add_argument("--out", metavar="FILE", help="輸出檔案（預設印到 stdout）")
     p.add_argument("--format", choices=("text", "json", "html"), default="text",
@@ -92,6 +96,8 @@ def main(argv=None) -> int:
     now = local_now(plan)
     today = now.date()
     date_from, date_to = resolve_range(args, today)
+    if args.all_cycles and plan["cycles"]:
+        date_from = min(date_from, dt.date.fromisoformat(plan["cycles"][0]["start"]))
 
     password = None if args.plain else (os.environ.get("DIGEST_PASSWORD") or None)
     if args.encrypt and not password:
@@ -113,11 +119,9 @@ def main(argv=None) -> int:
 
     runs = [a for a in activities if (a.get("type") or "") in transform.RUN_TYPES]
     log(f"[2/3] 抓 {len(runs)} 筆跑步的分段 ...")
-    intervals = {}
-    for i, a in enumerate(runs, 1):
-        intervals[a["id"]] = client.intervals(a["id"])
-        print(f"\r      {i}/{len(runs)}", end="", file=sys.stderr)
-    print("", file=sys.stderr)
+    with ThreadPoolExecutor(max_workers=4) as pool:         # 週期越多、筆數越多，一筆一筆抓太慢
+        intervals = dict(zip((a["id"] for a in runs),
+                             pool.map(client.intervals, (a["id"] for a in runs))))
 
     log("[3/3] 抓健康資料 ...")
     wellness = client.wellness(

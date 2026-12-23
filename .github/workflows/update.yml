@@ -48,13 +48,27 @@ jobs:
 
       - run: pip install requests cryptography
 
+      # 成績圖有本名，只放在私人 repo；取不到就不放圖，不影響網頁
+      - name: 從 training-data 取比賽成績圖
+        continue-on-error: true
+        env:
+          DEPLOY_KEY: ${{ secrets.TRAINING_DATA_DEPLOY_KEY }}
+        run: |
+          install -m 600 /dev/null "$RUNNER_TEMP/deploy_key"
+          printf '%s\n' "$DEPLOY_KEY" > "$RUNNER_TEMP/deploy_key"
+          GIT_SSH_COMMAND="ssh -i $RUNNER_TEMP/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new" \
+            git clone -q --depth 1 git@github.com:PeterLin0204/training-data.git "$RUNNER_TEMP/td"
+          rm -f "$RUNNER_TEMP/deploy_key"
+          mkdir -p private
+          if [ -d "$RUNNER_TEMP/td/races" ]; then cp -r "$RUNNER_TEMP/td/races" private/; fi
+
       - name: 產生加密網頁
         env:
           ICU_ATHLETE_ID: ${{ secrets.ICU_ATHLETE_ID }}
           ICU_API_KEY: ${{ secrets.ICU_API_KEY }}
           DIGEST_PASSWORD: ${{ secrets.DIGEST_PASSWORD }}
         # --encrypt：沒有密碼就直接失敗，絕不發佈明文
-        run: python digest.py --weeks 8 --format html --encrypt --out site/index.html
+        run: python digest.py --all-cycles --format html --encrypt --out site/index.html
 
       - name: 再確認一次是加密的
         run: grep -q '"enc":"aes-256-gcm"' site/index.html

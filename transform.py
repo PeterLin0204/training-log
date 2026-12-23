@@ -140,7 +140,7 @@ def load_plan(path="plan.json") -> dict:
         plan = json.loads(text, object_pairs_hook=keep_last)
         for key in duplicates:
             print(f"[warn] {path} 裡「{key}」出現不只一次，只會用最後一筆", file=sys.stderr)
-        return plan
+        return normalize_cycles(plan)
     except json.JSONDecodeError as exc:
         # plan.json 是手動編輯的，最常見的錯是少逗號或多逗號，直接指出第幾行
         line = text.splitlines()[exc.lineno - 1] if exc.lineno <= len(text.splitlines()) else ""
@@ -149,6 +149,53 @@ def load_plan(path="plan.json") -> dict:
             f"    {line.strip()}\n"
             f"常見原因：上一行結尾少了逗號、最後一筆後面多了逗號、引號沒成對。"
         ) from None
+
+
+# ---------- 備賽週期 ----------
+
+def normalize_cycles(plan: dict) -> dict:
+    """每場目標賽是一個週期（plan.json 的 cycles），有自己的週次、配速、VDOT。
+
+    已完成的週期保留當時的 paces / vdot；沒寫的就用最上層那份（＝目前週期用的）。
+    這樣更新配速只影響新的週期，不會把以前的課重新分類。
+    舊格式（沒有 cycles、weeks 在最上層）當成單一週期處理。
+    """
+    cycles = plan.get("cycles")
+    if not cycles:
+        weeks = plan.get("weeks") or []
+        if not weeks:
+            return {**plan, "cycles": []}
+        last = to_date(weeks[-1]["start"]) + dt.timedelta(days=6)
+        cycles = [{"id": "main", "name": "訓練週期", "start": weeks[0]["start"],
+                   "end": last.isoformat(), "weeks": weeks}]
+    cycles = sorted(cycles, key=lambda c: c["start"])
+    for prev, cur in zip(cycles, cycles[1:]):
+        if cur["start"] <= prev["end"]:
+            print(f"[warn] 週期「{cur['name']}」和「{prev['name']}」的日期重疊", file=sys.stderr)
+    return {**plan, "cycles": cycles}
+
+
+def cycle_of(plan: dict, date) -> dict | None:
+    """某一天屬於哪個週期；不在任何週期裡就回 None。"""
+    key = str(date)[:10]
+    return next((c for c in plan.get("cycles") or [] if c["start"] <= key <= c["end"]), None)
+
+
+def current_cycle(plan: dict, today: dt.date) -> dict | None:
+    """今天所在的週期；剛好在兩個週期中間就用下一個；全部結束了用最後一個。"""
+    cycles = plan.get("cycles") or []
+    key = today.isoformat()
+    return (cycle_of(plan, key) or next((c for c in cycles if c["start"] > key), None)
+            or (cycles[-1] if cycles else None))
+
+
+def plan_view(plan: dict, cycle: dict | None) -> dict:
+    """從某個週期的角度看 plan：配速、VDOT、週次換成那個週期的，其他不變。"""
+    if not cycle:
+        return plan
+    return {**plan, "paces": cycle.get("paces") or plan.get("paces") or {},
+            "vdot": cycle.get("vdot") or plan.get("vdot") or {},
+            "weeks": cycle.get("weeks") or []}
 
 
 # ---------- 配速分帶 ----------
@@ -297,6 +344,7 @@ class Week:
     missed: list = field(default_factory=list)   # 排了沒做
     extra: list = field(default_factory=list)    # 課表沒排但有跑
     quality_km: dict = field(default_factory=dict)   # 主課表段實際落在 M/T/I/R 配速的距離
+    cycle: str | None = None          # 屬於哪個備賽週期（plan.json cycles 的 id）
 
 
 @dataclass
@@ -338,6 +386,25 @@ class Today:
 
 
 @dataclass
+class Cycle:
+    """一個備賽週期。網頁每個週期是獨立的一頁，彼此的週次、圖表、明細不混在一起。"""
+    id: str
+    name: str
+    start: str
+    end: str
+    status: str               # done / current / upcoming
+    note: str | None
+    race: dict | None         # 這個週期的目標賽
+    interim_races: list       # 週期中的其他比賽
+    days_left: int            # 距離目標賽幾天，已比完是負的
+    paces: dict
+    vdot: dict
+    current_week: Week | None
+    trends: Trends
+    summary: dict | None      # 整個週期的統計；資料區間沒有涵蓋整個週期時是 None
+
+
+@dataclass
 class Digest:
     date_from: str
     date_to: str
@@ -353,6 +420,8 @@ class Digest:
     today: Today | None = None
     today_rules: dict | None = None   # 網頁打開時即時重算「今日狀態」用，數字跟 build_today 同一份
     schedule: dict | None = None      # 未來課表：網頁的「明日課表」「接下來的課表」用
+    cycles: list = field(default_factory=list)
+    current_cycle: str | None = None
 
 
 EMPTY_WELLNESS = Wellness("", None, None, None, None, None, None, None, None, None, None, None)
@@ -684,9 +753,17 @@ def build_wellness(rows):
     return out
 
 
-def build_activities(raw, intervals, plan, bands, e_pace_limit, strict_class):
+def build_activities(raw, intervals, full_plan, strict_class):
     out = []
+    views = {}                      # 每個週期用自己的配速分類
     for a in raw:
+        cycle = cycle_of(full_plan, a.get("start_date_local", ""))
+        key = cycle["id"] if cycle else None
+        if key not in views:
+            view = plan_view(full_plan, cycle)
+            paces = view.get("paces") or {}
+            views[key] = (view, build_pace_bands(paces), parse_pace((paces.get("E") or {}).get("min")))
+        plan, bands, e_pace_limit = views[key]
         sport = a.get("type") or ""
         is_run = sport in RUN_TYPES
         km = (a.get("distance") or 0) / 1000.0
@@ -788,6 +865,17 @@ def session_cap_warnings(runs, plan, caps, bands, week_km):
 
 
 def build_weeks(plan, activities, wellness, date_from, date_to, today):
+    """逐週期算週統計。增幅只在同一個週期裡比，新週期的第一週不跟上一場比賽週比。"""
+    weeks = []
+    for cycle in plan.get("cycles") or []:
+        part = build_cycle_weeks(plan_view(plan, cycle), activities, wellness, date_from, date_to, today)
+        for w in part:
+            w.cycle = cycle["id"]
+        weeks += part
+    return weeks
+
+
+def build_cycle_weeks(plan, activities, wellness, date_from, date_to, today):
     caps = (plan.get("rules", {}).get("quality_caps") or {})
     long_rules = (plan.get("rules", {}).get("long_run") or {})
     bands = build_pace_bands(plan.get("paces") or {})
@@ -927,7 +1015,7 @@ def build_days(activities, wellness, date_from, date_to):
 # ---------- 課表 vs 實際 ----------
 
 # 強度由重到輕，用來判斷「強度高於／低於處方」
-CLASS_RANK = {"R": 1, "I": 2, "TEST": 2, "T": 3, "M": 4, "L": 5, "E": 6}
+CLASS_RANK = {"R": 1, "I": 2, "T": 3, "M": 4, "L": 5, "E": 6}
 
 KM_TOLERANCE = 0.2      # 距離差幾成以內算「照做」
 
@@ -1154,7 +1242,7 @@ def build_schedule(plan, today):
     start = (yesterday - dt.timedelta(days=yesterday.weekday())).isoformat()
     sessions = {d: v for d, v in sorted((plan.get("sessions") or {}).items()) if d >= start}
     weeks = []
-    for w in plan.get("weeks", []):
+    for w in (current_cycle(plan, today) or {}).get("weeks") or []:
         week_start = to_date(w["start"])
         week_end = week_start + dt.timedelta(days=6)
         if week_end.isoformat() < start:
@@ -1430,44 +1518,119 @@ def build_trends(plan, activities, wellness, date_from, date_to):
     )
 
 
+def latest_hrv_note(days):
+    """最近一個有 HRV 資料那天的判讀；那天正常就是 None，不能拿更早的警示來當「現況」。"""
+    last = next((d for d in days if d.wellness and d.wellness.hrv is not None), None)
+    return last.hrv_note if last else None
+
+
+def cycle_summary(cycle, weeks, days, date_from, today):
+    """整個週期的回顧數字：跑量、課表執行率、質量段、CTL。只算到今天為止。"""
+    if date_from > to_date(cycle["start"]):
+        return None
+    done = [w for w in weeks if to_date(w.end) <= today]
+    span = [d for d in days if cycle["start"] <= d.date <= cycle["end"]]
+    runs = [a for d in span for a in d.activities if a.is_run]
+    planned = [d for d in span if d.plan_type not in (None, "OFF") and to_date(d.date) <= today]
+    by_type = {}
+    for d in planned:
+        ran = any(a.is_run for a in d.activities)
+        row = by_type.setdefault(d.plan_type, [0, 0])
+        row[0] += 1
+        row[1] += ran
+    quality = {}
+    for w in weeks:
+        for band, km in w.quality_km.items():
+            quality[band] = quality.get(band, 0.0) + km
+    ctl = [d.wellness.ctl for d in sorted(span, key=lambda d: d.date)
+           if d.wellness and d.wellness.ctl is not None]
+    specs = cycle.get("weeks") or []
+    targets = [w.get("target_km") or 0 for w in specs]
+    peak = max(done, key=lambda w: w.km) if done else None
+    longest = max(runs, key=lambda a: a.km) if runs else None
+    return {
+        "weeks_total": len(specs), "weeks_done": len(done),
+        "km": round(sum(a.km for a in runs), 1),
+        "avg_km": round(sum(w.km for w in done) / len(done), 1) if done else None,
+        "target_avg_km": round(sum(targets) / len(targets), 1) if targets else None,
+        "target_peak_km": max(targets) if targets else None,
+        "peak_km": round(peak.km, 1) if peak else None, "peak_week": peak.n if peak else None,
+        "runs": len(runs), "planned": len(planned),
+        "executed": sum(v[1] for v in by_type.values()), "by_type": by_type,
+        "quality_km": {k: round(v, 1) for k, v in quality.items()},
+        "longest": [round(longest.km, 1), round(longest.seconds / 60), longest.date] if longest else None,
+        "ctl_start": ctl[0] if ctl else None, "ctl_peak": max(ctl) if ctl else None,
+        "ctl_end": ctl[-1] if ctl else None,
+    }
+
+
+def build_cycles(plan, activities, wellness, weeks, days, date_from, date_to, today):
+    now = current_cycle(plan, today)
+    races = plan.get("races") or []
+    out = []
+    for c in plan.get("cycles") or []:
+        start, end = to_date(c["start"]), to_date(c["end"])
+        if end < date_from or (start > date_to and c is not now):
+            continue
+        race = next((r for r in races if r.get("id") == c.get("race")), None)
+        view = plan_view(plan, c)
+        mine = [w for w in weeks if w.cycle == c["id"]]
+        lo, hi = max(start, date_from), min(end, date_to)
+        in_cycle = [a for a in activities if c["start"] <= a.date <= c["end"]]
+        in_well = {k: v for k, v in wellness.items() if k <= c["end"]}
+        trends = build_trends(view, in_cycle, in_well, lo, max(lo, hi))
+        trends.hrv_status = latest_hrv_note([d for d in days if c["start"] <= d.date <= c["end"]])
+        out.append(Cycle(
+            id=c["id"], name=c["name"], start=c["start"], end=c["end"],
+            status="current" if c is now and today <= end else "done" if end < today else "upcoming",
+            note=c.get("note"), race=race,
+            interim_races=[r for r in races if r is not race and c["start"] <= r["date"] <= c["end"]],
+            days_left=(to_date(race["date"] if race else c["end"]) - today).days,
+            paces=view["paces"], vdot=view["vdot"],
+            current_week=next((w for w in mine if w.in_progress), None),
+            trends=trends, summary=cycle_summary(c, mine, days, date_from, today),
+        ))
+    return out
+
+
 def build(plan, raw_activities, intervals, raw_wellness, date_from, date_to,
           today=None, strict_class=False) -> Digest:
     today = today or dt.date.today()
-    paces = plan.get("paces", {})
-    bands = build_pace_bands(paces)
-    e_pace_limit = parse_pace((paces.get("E") or {}).get("min"))
+    if "cycles" not in plan:
+        plan = normalize_cycles(plan)
+    now = plan_view(plan, current_cycle(plan, today))       # 今天、明天用目前週期的配速
 
     wellness = build_wellness(raw_wellness)
-    activities = build_activities(raw_activities, intervals, plan, bands, e_pace_limit, strict_class)
+    activities = build_activities(raw_activities, intervals, plan, strict_class)
     weeks = build_weeks(plan, activities, wellness, date_from, date_to, today)
     days = annotate_days(build_days(activities, wellness, date_from, date_to), plan)
     days = annotate_hrv(days, wellness, plan)
     trends = build_trends(plan, activities, wellness, date_from, date_to)
-    trends.hrv_status = next((d.hrv_note for d in days if d.hrv_note), None)
+    trends.hrv_status = latest_hrv_note(days)
 
-    races = plan.get("races", [])
-    goal = next((r for r in races if "A" in (r.get("role") or "")), races[-1] if races else None)
-    interim = [r for r in races if r is not goal]
-    days_left = (to_date(goal["date"]) - today).days if goal else None
+    cycles = build_cycles(plan, activities, wellness, weeks, days, date_from, date_to, today)
+    cur = next((c for c in cycles if c.status == "current"), cycles[-1] if cycles else None)
     current = next((w for w in weeks if w.in_progress), weeks[-1] if weeks else None)
 
-    today_status = build_today(plan, days, wellness, today)
-    today_rules = build_today_rules(plan, today)
+    today_status = build_today(now, days, wellness, today)
+    today_rules = build_today_rules(now, today)
     schedule = build_schedule(plan, today)
 
     return Digest(
         date_from=date_from.isoformat(),
         date_to=date_to.isoformat(),
-        goal_race=goal,
-        goal_days_left=days_left,
-        interim_races=interim,
+        goal_race=cur.race if cur else None,
+        goal_days_left=cur.days_left if cur and cur.race else None,
+        interim_races=cur.interim_races if cur else [],
         current_week=current,
-        paces=paces,
-        vdot=plan.get("vdot", {}),
+        paces=now.get("paces") or {},
+        vdot=now.get("vdot") or {},
         weeks=weeks,
         days=days,
         trends=trends,
         today=today_status,
         today_rules=today_rules,
         schedule=schedule,
+        cycles=cycles,
+        current_cycle=cur.id if cur else None,
     )

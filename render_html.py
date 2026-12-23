@@ -10,14 +10,20 @@ GitHub Pages 免費版只能放公開 repo，這是讓網頁「只有自己看�
 from __future__ import annotations
 
 import base64
+import copy
 import datetime as dt
 import hashlib
 import json
+import mimetypes
 import os
+import sys
 from dataclasses import asdict, is_dataclass
 from pathlib import Path
 
 TEMPLATE = Path(__file__).parent / "web" / "template.html"
+# 比賽成績圖有本名，不能進公開 repo：本機放 private/（gitignore），
+# 上線時由 GitHub Actions 從私人 repo training-data 取回，跟資料一起加密進網頁。
+PRIVATE = Path(__file__).parent / "private"
 DATA_MARKER = "/*__DIGEST_JSON__*/"
 GENERATED_MARKER = "__GENERATED_AT__"
 
@@ -37,6 +43,21 @@ def to_json(digest) -> str:
     return text.replace("</", "<\\/")
 
 
+def embed_images(payload: dict) -> dict:
+    """races 寫了 image 的比賽，把圖轉成 data URI 放進那個週期；找不到圖就略過，網頁照常產生。"""
+    for cycle in payload.get("cycles") or []:
+        race = cycle.get("race") or {}
+        if not race.get("image"):
+            continue
+        path = PRIVATE / race["image"]
+        if not path.is_file():
+            print(f"[warn] 找不到成績圖 {race['image']}，網頁先不放圖", file=sys.stderr)
+            continue
+        kind = mimetypes.guess_type(path.name)[0] or "image/jpeg"
+        race["image_data"] = f"data:{kind};base64,{base64.b64encode(path.read_bytes()).decode('ascii')}"
+    return payload
+
+
 def encrypt(plaintext: str, password: str) -> str:
     """回傳頁面上 gate() 看得懂的加密信封（JSON 字串）。"""
     from cryptography.hazmat.primitives.ciphers.aead import AESGCM
@@ -54,8 +75,8 @@ def render(digest, generated_at: dt.datetime | None = None, password: str | None
     if DATA_MARKER not in template:
         raise RuntimeError(f"{TEMPLATE} 裡找不到 {DATA_MARKER}")
     stamp = (generated_at or dt.datetime.now()).strftime("%Y-%m-%d %H:%M")
+    payload = embed_images(asdict(digest) if is_dataclass(digest) else copy.deepcopy(digest))
     if password:
-        payload = asdict(digest) if is_dataclass(digest) else digest
         # Intervals.icu 的帳號與金鑰只放進「加密」的版本：解鎖後網頁才能即時抓今日狀態、
         # 寫課後筆記。明文版（本機看的）不放，免得檔案被轉傳時連金鑰一起送出去。
         athlete, key = os.environ.get("ICU_ATHLETE_ID"), os.environ.get("ICU_API_KEY")
@@ -63,7 +84,7 @@ def render(digest, generated_at: dt.datetime | None = None, password: str | None
             payload = {**payload, "icu": {"athlete": athlete.strip(), "key": key.strip()}}
         data = encrypt(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), password)
     else:
-        data = to_json(digest)
+        data = to_json(payload)
     return (template
             .replace(DATA_MARKER, data)
             .replace(GENERATED_MARKER, stamp))
