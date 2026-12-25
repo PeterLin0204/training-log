@@ -1,7 +1,7 @@
 # training-data
 
 訓練日誌的純文字資料。由公開 repo [training-log](https://github.com/PeterLin0204/training-log)
-的 GitHub Actions 自動更新：排在每天台灣時間 06:17、07:17、09:17、21:17（GitHub 實際常延遲 2–5 小時），以及 training-log 有 push 時。實際時間看 `updated.txt`。
+的 GitHub Actions 自動更新：排在每天台灣時間 02:17–10:17 每小時一次、加上 21:17（GitHub 常晚好幾個小時才跑），以及 training-log 有 push 時。實際時間看 `updated.txt`。
 
 這個 repo 是**私人**的，給 Claude 讀取用。不要手動修改，下一次更新會整個覆蓋。
 
@@ -33,3 +33,5 @@
 
 課別：E 輕鬆跑、M 馬拉松配速、T 節奏、I 間歇、R 加速跑、L 長跑、XT 交叉訓練、TEST 測驗／比賽。
 課別依**實際配速**判斷，課表只當對照；分類規則見 training-log 的 README。
+
+主觀分數（疲勞、痠痛、壓力…）是 1–4 分，**1 最好、4 最差**，在 Intervals.icu 填。

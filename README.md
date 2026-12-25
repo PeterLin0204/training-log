@@ -93,7 +93,7 @@ Intervals.icu 帳號的讀寫權限。
 
 `.github/workflows/update.yml` 在三種時候重新產生並部署：
 
-- 每天台灣時間 06:17、09:17、21:17（避開整點；GitHub 排程可能延遲或跳過）
+- 每天台灣時間 02:17–10:17 每小時一次，加上 21:17（避開整點；GitHub 的排程常晚好幾個小時才跑）
 - push 到 `master`（改了程式或 `plan.json`）
 - Actions 頁面手動按 **Run workflow**
 

@@ -1188,6 +1188,8 @@ def annotate_hrv(days, wellness, plan):
 
         rule = rules[key]
         action = (rule.get("action") or "").strip()
+        if key == "streak7":
+            action = _reduce_action(plan, day.date, action)
         day.hrv_key = key
         day.hrv_level = rule.get("level") or "warn"
         day.hrv_note = f"{detail} — {action}" if action else detail
@@ -1269,12 +1271,22 @@ def _versus_avg(value, avg):
 
 
 def _deload_phase(plan, date_iso):
-    """那一天所在的週如果本來就是減量／恢復週，回傳那個字；不是就回 None。"""
-    for w in plan.get("weeks") or []:
+    """那一天所在的週如果本來就是減量／恢復週，回傳那個字；不是就回 None。
+
+    plan 可以是目前週期的檢視（有 weeks），也可以是整份 plan（週次在各個 cycles 裡）。
+    """
+    weeks = plan.get("weeks") or [w for c in plan.get("cycles") or [] for w in c.get("weeks") or []]
+    for w in weeks:
         start = to_date(w["start"])
         if start.isoformat() <= date_iso <= (start + dt.timedelta(days=6)).isoformat():
             return next((p for p in DELOAD_PHASES if p in (w.get("phase") or "")), None)
     return None
+
+
+def _reduce_action(plan, date_iso, action):
+    """7 日 HRV 持續偏低時的建議。那週本來就在減量或恢復，就不用再叫人減。"""
+    deload = _deload_phase(plan, date_iso)
+    return f"這週本來就是{deload}週，照課表就好，不用再減" if deload else action
 
 
 def _e_pace(plan):
@@ -1479,9 +1491,7 @@ def build_today(plan, days, wellness, today):
             else:
                 break
         if streak7 >= HRV_STREAK7_DAYS:
-            deload = _deload_phase(plan, key)
-            action = (f"這週本來就是{deload}週，照課表就好，不用再減" if deload
-                      else _hrv_action(plan, "7 日平均") or "考慮減量")
+            action = _reduce_action(plan, key, _hrv_action(plan, "7 日平均") or "考慮減量")
             week_note = f"HRV 7 日平均 {_round_half_up(well.hrv7 * 10) / 10:.1f} 已連續 {streak7} 天低於基線 {baseline[0]} — {action}"
 
     return Today(
