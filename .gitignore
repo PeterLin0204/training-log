@@ -14,3 +14,6 @@ site/
 private/
 # 原始 API 回應，含地點與健康資料
 sample/
+
+# 設計檢查工具（taste-skill）存的網頁截圖，含姓名與健康資料
+.taste-skill/

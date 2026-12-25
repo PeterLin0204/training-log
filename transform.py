@@ -7,6 +7,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import math
 import json
 import re
 import statistics
@@ -1255,6 +1256,27 @@ def build_schedule(plan, today):
     return {"sessions": sessions, "weeks": weeks, "races": _races(plan)}
 
 
+def _round_half_up(v):
+    """跟 JavaScript 的 Math.round 一樣（.5 往上），網頁即時重算時數字才會一致。"""
+    return math.floor(v + 0.5)
+
+
+def _versus_avg(value, avg):
+    """「7 日平均 44，高 3」：差不到 1 就寫持平，不要出現 -0。"""
+    diff = _round_half_up(value - avg)
+    word = "持平" if diff == 0 else f"{'高' if diff > 0 else '低'} {abs(diff)}"
+    return f"7 日平均 {_round_half_up(avg)}，{word}"
+
+
+def _deload_phase(plan, date_iso):
+    """那一天所在的週如果本來就是減量／恢復週，回傳那個字；不是就回 None。"""
+    for w in plan.get("weeks") or []:
+        start = to_date(w["start"])
+        if start.isoformat() <= date_iso <= (start + dt.timedelta(days=6)).isoformat():
+            return next((p for p in DELOAD_PHASES if p in (w.get("phase") or "")), None)
+    return None
+
+
 def _e_pace(plan):
     e_spec = (plan.get("paces") or {}).get("E") or {}
     return e_spec.get("target") or "-".join(x for x in (e_spec.get("min"), e_spec.get("max")) if x)
@@ -1298,6 +1320,10 @@ def build_today_rules(plan, today):
             "e_limit": parse_pace(((plan.get("paces") or {}).get("E") or {}).get("min")),
         },
         "sessions": {d: v for d, v in sessions.items() if lo <= d <= hi},
+        # 這週是不是計畫中的減量／恢復週：7 日 HRV 偏低時，已經在減量就不用再叫人減
+        "deload_weeks": [[start.isoformat(), (start + dt.timedelta(days=6)).isoformat(), phase]
+                         for start, phase in ((to_date(w["start"]), _deload_phase(plan, w["start"]))
+                                              for w in plan.get("weeks") or []) if phase],
     }
 
 
@@ -1337,7 +1363,7 @@ def build_today(plan, days, wellness, today):
             rhr_rise = well.resting_hr - avg
             light = ("red" if rhr_rise >= HRV_RHR_RISE_BPM else
                      "yellow" if rhr_rise >= RHR_YELLOW_BPM else "green")
-            signals.append(Signal("靜止心率", f"{well.resting_hr}", f"7 日 {avg:.0f}，{rhr_rise:+.0f}", light))
+            signals.append(Signal("靜止心率", f"{well.resting_hr}", _versus_avg(well.resting_hr, avg), light))
         else:
             signals.append(Signal("靜止心率", f"{well.resting_hr}", "7 日平均不足", "gray"))
     else:
@@ -1453,8 +1479,10 @@ def build_today(plan, days, wellness, today):
             else:
                 break
         if streak7 >= HRV_STREAK7_DAYS:
-            week_note = (f"HRV 7 日平均 {well.hrv7:.1f} 已連續 {streak7} 天低於基線 {baseline[0]} — "
-                         f"{_hrv_action(plan, '7 日平均') or '考慮減量'}")
+            deload = _deload_phase(plan, key)
+            action = (f"這週本來就是{deload}週，照課表就好，不用再減" if deload
+                      else _hrv_action(plan, "7 日平均") or "考慮減量")
+            week_note = f"HRV 7 日平均 {_round_half_up(well.hrv7 * 10) / 10:.1f} 已連續 {streak7} 天低於基線 {baseline[0]} — {action}"
 
     return Today(
         date=key, weekday=WEEKDAY_ZH[today.weekday()], data_date=data_date,

@@ -1,47 +1,37 @@
 <!doctype html>
-<html lang="zh-Hant">
+<html lang="zh-Hant" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#070d18">
+<script>try { if (localStorage.getItem("theme") === "light") document.documentElement.setAttribute("data-theme", "light"); } catch (_) {}</script>
 <title>訓練日誌</title>
 <style>
-/* ---------- 色彩：dataviz 參考調色盤，光暗兩組都跑過驗證 ---------- */
+/* ---------- 色彩：dataviz 參考調色盤，深淺兩組都跑過驗證。預設深色，右上角可以換成淺色 ---------- */
 :root {
-  color-scheme: light;
-  --page: #f5f7fb;  --surface: #ffffff;
-  --ink: #0d1626;   --ink-2: #47536a;  --muted: #6b778c;
-  --grid: #e3e8f0;  --axis: #bcc6d6;   --border: rgba(13,22,38,.10);
-  --gold: #8a5a00;  --shadow: 0 1px 2px rgba(13,22,38,.05), 0 8px 24px -12px rgba(13,22,38,.14);
-  --c1:#2a78d6; --c2:#eb6834; --c3:#1baf7a; --c4:#eda100; --c5:#e87ba4; --c6:#008300;
-  --c0:#9aa5b6;                                   /* 交叉訓練 / 未分類：中性 */
-  --accent: var(--c1); --accent-soft: #cde2fb;
-  --good:#0ca30c; --warn:#fab219; --serious:#ec835a; --critical:#d03b3b;
-  --wash: rgba(42,120,214,.10);
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --page: #070d18;  --surface: #0f1828;
-    --ink: #f3f6fc;   --ink-2: #b8c3d6;  --muted: #8593ab;
-    --grid: #1e2a3f;  --axis: #34435e;   --border: rgba(190,210,255,.11);
-    --gold: #ffd98f;  --shadow: 0 1px 0 rgba(255,255,255,.03) inset, 0 12px 32px -18px rgba(0,0,0,.8);
-    --c1:#3987e5; --c2:#d95926; --c3:#199e70; --c4:#c98500; --c5:#d55181; --c6:#008300;
-    --c0:#64718a;
-    --accent-soft: #184f95;
-    --wash: rgba(57,135,229,.14);
-  }
-}
-:root[data-theme="dark"] {
   color-scheme: dark;
   --page: #070d18;  --surface: #0f1828;
-  --ink: #f3f6fc;   --ink-2: #b8c3d6;  --muted: #8593ab;
+  --ink: #f3f6fc;   --ink-2: #b8c3d6;  --muted: #8b99b1;
   --grid: #1e2a3f;  --axis: #34435e;   --border: rgba(190,210,255,.11);
   --gold: #ffd98f;  --shadow: 0 1px 0 rgba(255,255,255,.03) inset, 0 12px 32px -18px rgba(0,0,0,.8);
   --c1:#3987e5; --c2:#d95926; --c3:#199e70; --c4:#c98500; --c5:#d55181; --c6:#008300;
-  --c0:#64718a;
-  --accent-soft: #184f95;
-  --wash: rgba(57,135,229,.14);
+  --c0:#64718a;                                   /* 交叉訓練 / 未分類：中性 */
+  --accent: var(--c1); --accent-soft: #184f95;
+  --good:#0ca30c; --warn:#fab219; --serious:#ec835a; --critical:#d03b3b; --err:#ff938b;
+  --wash: rgba(57,135,229,.14);  --tab: #223456;  --tab-ink: var(--ink);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --page: #f5f7fb;  --surface: #ffffff;
+  --ink: #0d1626;   --ink-2: #47536a;  --muted: #5d697e;
+  --grid: #e3e8f0;  --axis: #bcc6d6;   --border: rgba(13,22,38,.10);
+  --gold: #8a5a00;  --shadow: 0 1px 2px rgba(13,22,38,.05), 0 8px 24px -12px rgba(13,22,38,.14);
+  --c1:#2a78d6; --c2:#eb6834; --c3:#1baf7a; --c4:#eda100; --c5:#e87ba4; --c6:#008300;
+  --c0:#9aa5b6;
+  --accent-soft: #cde2fb;
+  --err:#b92f2f;
+  --wash: rgba(42,120,214,.10);  --tab: var(--ink);  --tab-ink: var(--surface);
 }
 
 /* ---------- 基底 ---------- */
@@ -53,7 +43,7 @@ body {
   -webkit-text-size-adjust: 100%;
 }
 main { max-width: 1040px; margin: 0 auto; padding: 24px 16px 96px; }
-h1 { font-size: 24px; margin: 0; font-weight: 700; letter-spacing: -.01em; }
+h1 { font-size: 20px; margin: 0; font-weight: 700; letter-spacing: -.01em; }
 h2 { font-size: 18px; margin: 40px 0 14px; font-weight: 650; color: var(--ink);
      display:flex; align-items:baseline; gap:12px; }
 h2 small { font-weight: 400; color: var(--muted); font-size: 13px; }
@@ -74,13 +64,11 @@ label.check { display:inline-flex; align-items:center; gap:6px; cursor:pointer; 
 label.check input { accent-color: var(--accent); width:16px; height:16px; margin:0; }
 
 /* ---------- 檔頭 ---------- */
-.top { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; flex-wrap:wrap; }
-.top .range { color: var(--muted); font-size: 13px; margin-top: 2px; }
+.top { display:flex; justify-content:space-between; align-items:center; gap:12px; }
 /* 備賽週期：每場比賽是獨立的一頁，不是同一頁裡的篩選 */
-.cycles { position: relative; display: flex; gap: 4px; margin-top: 20px; padding: 5px; width: fit-content; max-width: 100%;
+.cycles { position: relative; display: flex; gap: 4px; margin-top: 14px; padding: 5px; width: fit-content; max-width: 100%;
           overflow-x: auto; border: 1px solid var(--border); border-radius: 16px; background: var(--surface); box-shadow: var(--shadow); }
-.cycles .pill { position: absolute; top: 5px; bottom: 5px; left: 0; width: 0; border-radius: 11px; background: var(--ink);
-}
+.cycles .pill { position: absolute; top: 5px; bottom: 5px; left: 0; width: 0; border-radius: 11px; background: var(--tab); }
 .cycles .pill.slide { transition: transform .45s cubic-bezier(.3,1.25,.5,1), width .45s cubic-bezier(.3,1.25,.5,1); }
 .cycles a { position: relative; flex: 1 1 auto; min-width: 150px; text-decoration: none; color: var(--ink-2); padding: 8px 16px 9px; border-radius: 11px;
             transition: color .25s; }
@@ -88,39 +76,47 @@ label.check input { accent-color: var(--accent); width:16px; height:16px; margin
 .cycles a:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .cycles a b { display:block; font-size: 16px; font-weight: 650; }
 .cycles a span { display:block; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.cycles a[aria-current="page"], .cycles a[aria-current="page"] span { color: var(--surface); }
-.cycles a[aria-current="page"] span { opacity: .75; }
-.cy-head { margin-top: 22px; }
-.cy-head h2 { margin: 0; font-size: 24px; letter-spacing: -.01em; flex-wrap: wrap; gap: 2px 12px; }
+.cycles a[aria-current="page"], .cycles a[aria-current="page"] span { color: var(--tab-ink); }
+.cycles a[aria-current="page"] span { opacity: .8; }
+.cy-head { margin-top: 34px; }
+.cy-head h2 { margin: 0; font-size: 20px; letter-spacing: -.01em; flex-wrap: wrap; gap: 2px 12px; }
 .cy-head p { margin: 4px 0 0; font-size: 13.5px; color: var(--ink-2); }
-/* 今日狀態：燈號一定搭配文字與圖示，不只靠顏色 */
-.today { padding: 14px 16px; margin-top: 16px; display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; align-items: start; }
-.today .lamp { display:flex; flex-direction:column; align-items:center; gap: 4px; min-width: 64px; padding-top: 2px; }
-.today .lamp i { width: 34px; height: 34px; border-radius: 50%; display:flex; align-items:center; justify-content:center;
-                 font-style: normal; font-weight: 700; font-size: 17px; color: #fff; }
-.today .lamp span { font-size: 12px; color: var(--ink-2); white-space: nowrap; }
-.today .when { font-size: 12.5px; color: var(--muted); }
-.today .rx { font-size: 16px; line-height: 1.45; margin-top: 2px; }
-.today .rx b { font-weight: 650; }
-.today .sigs { grid-column: 2; display:flex; flex-wrap:wrap; gap: 6px 16px; font-size: 13px; color: var(--ink-2); margin-top: 4px; }
-.today .sig { display:flex; align-items:baseline; gap: 6px; }
-.today .sig .nm { white-space: nowrap; }
-.today .sig i { width: 9px; height: 9px; border-radius: 50%; display:inline-block; flex: none; }
-.today .sig b { color: var(--ink); font-weight: 600; }
-.today .why { grid-column: 2; font-size: 13px; color: var(--ink-2); margin-top: 2px; }
-.today .why div { display:flex; gap: 6px; }
+/* 今天：整頁最重要的一張卡。課名用最大的字，底色帶一點今天課別的顏色；燈號一定搭配文字與圖示，不只靠顏色 */
+.today { --day: var(--c0); margin-top: 14px; padding: 18px 22px 14px; display: grid; gap: 16px 40px;
+         grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start;
+         background: radial-gradient(85% 150% at 0% 0%, color-mix(in srgb, var(--day) 22%, transparent), transparent 66%), var(--surface); }
+.today .head, .today .tmr, .today .src { grid-column: 1 / -1; }
+.today .head { display:flex; justify-content:space-between; align-items:center; gap: 12px; }
+.today .when { font-size: 15px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.today .state { --lamp: var(--c0); display:inline-flex; align-items:center; gap: 8px; flex: none; font-size: 14px; font-weight: 600;
+                padding: 4px 13px 4px 5px; border-radius: 999px; background: color-mix(in srgb, var(--lamp) 24%, transparent); }
+.today .state i { width: 24px; height: 24px; border-radius: 50%; display:grid; place-items:center; font-style: normal;
+                  font-size: 13px; font-weight: 700; color: #fff; background: var(--lamp); }
+.today .state.yellow i { color: #1d1400; }
+.today .big { display:flex; flex-wrap:wrap; align-items:baseline; gap: 0 .28em; margin: 0; font-size: clamp(30px, 4.2vw, 38px); font-weight: 700; letter-spacing: -.02em; line-height: 1.15; }
+.today .big i { width: .36em; height: .36em; border-radius: .1em; background: var(--day); align-self: center; }
+.facts { display:flex; flex-wrap:wrap; gap: 8px 28px; margin: 12px 0 0; }
+.facts dt { font-size: 13px; color: var(--muted); }
+.facts dd { margin: 0; font-size: 22px; font-weight: 650; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.facts dd small { font-size: 14px; font-weight: 400; color: var(--ink-2); margin-left: 2px; }
+.today .desc { margin: 12px 0 0; font-size: 15px; color: var(--ink-2); }
+.today .was { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
+.sigs { display:grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.sig .nm { display:flex; align-items:center; gap: 6px; font-size: 13px; color: var(--muted); white-space: nowrap; }
+.sig i { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+.sig b { display:block; font-size: 20px; font-weight: 650; line-height: 1.35; font-variant-numeric: tabular-nums; }
+.sig .ref { font-size: 13px; line-height: 1.4; color: var(--ink-2); }
+.sig .ref span { display: block; }
+.today .why { margin-top: 12px; font-size: 13.5px; color: var(--ink-2); display:flex; flex-direction:column; gap: 4px; }
 .light-green  { background: var(--good); }
 .light-yellow { background: var(--warn); }
 .light-red    { background: var(--critical); }
 .light-gray   { background: var(--c0); }
-@media (max-width: 560px) { .today { grid-template-columns: 1fr; } .today .lamp { flex-direction: row; justify-content: flex-start; }
-  .today .sigs, .today .why { grid-column: 1; } .today .sigs { flex-direction: column; gap: 4px; } }
 .hero { display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 16px; }
-@media (min-width: 900px) { .hero.now { grid-template-columns: 2fr 1fr 1fr 1fr; } .hero.now .tile.count { grid-column: auto; } }
-/* 比賽倒數：最大的一格 */
-.tile.count { grid-column: span 2; position: relative; overflow: hidden; }
-.tile.count .value { font-size: 52px; font-weight: 700; letter-spacing: -.03em; line-height: 1.05; margin-top: 6px; color: var(--gold); font-variant-numeric: tabular-nums; }
-.tile.count .value small { font-size: 16px; letter-spacing: 0; }
+.hero.now { grid-template-columns: 1fr 1fr; }
+@media (min-width: 900px) { .hero.now { grid-template-columns: 1.6fr 1fr 1fr 1fr; } }
+.tile.count { position: relative; overflow: hidden; }
+.tile.count .value { color: var(--gold); font-variant-numeric: tabular-nums; }
 .steps { display:flex; gap: 4px; margin-top: 14px; }
 .steps i { flex: 1; height: 6px; border-radius: 3px; background: var(--grid); }
 .steps i.done { background: var(--accent); } .steps i.now { background: var(--gold); }
@@ -138,20 +134,28 @@ label.check input { accent-color: var(--accent); width:16px; height:16px; margin
 .legend { display:flex; flex-wrap:wrap; gap: 4px 14px; font-size: 12.5px; color: var(--ink-2); margin: 0 0 8px; }
 .legend i, .key { display:inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
 .key.line { width: 14px; height: 2px; border-radius: 1px; vertical-align: 3px; }
-.tablewrap { overflow-x: auto; }
+.weeks-card { overflow: hidden; }
 table.weeks { width: 100%; border-collapse: collapse; font-size: 14px; }
-table.weeks th, table.weeks td { padding: 9px 10px; text-align: left; vertical-align: top; white-space: nowrap; }
-table.weeks th { font-weight: 500; color: var(--muted); font-size: 12.5px; border-bottom: 1px solid var(--grid); }
+table.weeks th, table.weeks td { padding: 11px 14px; text-align: left; vertical-align: top; }
+table.weeks th { font-weight: 500; color: var(--muted); font-size: 13px; border-bottom: 1px solid var(--grid); }
 table.weeks tbody tr { border-bottom: 1px solid var(--grid); cursor: pointer; }
+table.weeks tbody tr:last-child { border-bottom: 0; }
 table.weeks tbody tr:hover { background: color-mix(in srgb, var(--ink) 4%, transparent); }
-table.weeks tbody tr[aria-selected="true"] td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
-table.weeks td.strip { min-width: 180px; }
-.strip .bar { display:flex; height: 10px; border-radius: 3px; overflow: hidden; gap: 2px; background: transparent; }
+table.weeks tbody tr.on { box-shadow: inset 3px 0 0 var(--accent); background: color-mix(in srgb, var(--accent) 9%, transparent); }
+table.weeks .wkbtn, table.weeks .wkbtn[aria-pressed="true"] { border: 0; border-radius: 4px; padding: 0; background: none; color: var(--ink-2); white-space: nowrap; }
+table.weeks .wkbtn b { color: var(--ink); font-size: 15px; }
+.c-wk, .c-km, .c-load { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.c-km b { font-size: 15px; }
+.c-wk .sub, .c-load .sub { font-size: 13px; color: var(--muted); }
+table.weeks .lb { display: none; }
+table.weeks td.strip { width: 250px; }
+.strip .bar { display:flex; height: 10px; border-radius: 3px; overflow: hidden; gap: 2px; background: transparent; margin-top: 5px; }
 .strip .bar > i { display:block; height: 100%; }
 .strip .bar > i:first-child { border-radius: 3px 0 0 3px; }
 .strip .bar > i:last-child { border-radius: 0 3px 3px 0; }
-.strip .txt { font-size: 12px; color: var(--muted); margin-top: 3px; white-space: normal; }
-td.notes { white-space: normal; min-width: 220px; font-size: 13px; color: var(--ink-2); }
+.strip .txt { font-size: 13px; color: var(--muted); margin-top: 3px; font-variant-numeric: tabular-nums; }
+td.notes { font-size: 13.5px; color: var(--ink-2); }
+td.notes .flag { color: var(--ink); margin-top: 3px; }
 .flag { display:flex; gap: 6px; align-items: flex-start; }
 .flag .ico { flex: none; width: 16px; text-align:center; }
 .flag.serious .ico { color: var(--serious); }
@@ -163,10 +167,10 @@ td.notes { white-space: normal; min-width: 220px; font-size: 13px; color: var(--
 .charts { display:grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 @media (max-width: 700px) { .charts { grid-template-columns: 1fr; } }
 .chart { padding: 12px 14px 10px; position: relative; }
-.legend .has-info { cursor: help; outline: none; border-radius: 3px; }
-.legend .has-info .nm { border-bottom: 1px dotted var(--muted); }
-.legend .has-info .qi { color: var(--muted); font-size: 11px; margin-left: 3px; }
-.legend .has-info:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.has-info { cursor: help; outline: none; border-radius: 3px; }
+.has-info .nm { border-bottom: 1px dotted var(--muted); }
+.has-info .qi { color: var(--muted); font-size: 11px; margin-left: 3px; }
+.has-info:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .info-tip { position: absolute; z-index: 6; width: max-content; max-width: min(330px, calc(100% - 16px));
             background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 8px 11px;
             font-size: 12.5px; line-height: 1.55; color: var(--ink-2); box-shadow: 0 6px 20px rgba(0,0,0,.16); }
@@ -202,11 +206,19 @@ table.data th { color: var(--muted); font-weight: 500; }
 .chart:not([data-view="table"]) .datatable { display:none; }
 .datatable { max-height: 260px; overflow: auto; }
 
-/* ---------- 篩選列 ---------- */
-.filters { display:flex; flex-wrap:wrap; gap: 8px 12px; align-items:center; margin: 0 0 12px;
-           position: sticky; top: 0; background: var(--page); padding: 10px 0; z-index: 3; }
-.filters .grp { display:flex; gap: 6px; flex-wrap:wrap; align-items:center; }
-.filters .sep { width:1px; height: 20px; background: var(--grid); }
+.chart.early { padding: 14px 16px; }
+.chart.early p { margin: 10px 0 0; font-size: 13.5px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+
+/* ---------- 篩選列：固定一行，不擋內容 ---------- */
+.filters { display:flex; gap: 6px; align-items:center; margin: 0; position: sticky; top: 0; z-index: 3; padding: 8px 0;
+           background: var(--page); overflow-x: auto; scrollbar-width: none; }
+.filters .chip { flex: none; min-height: 40px; padding: 0 12px; font-size: 14px; white-space: nowrap; }
+.filters select { flex: 0 1 auto; min-width: 112px; max-width: 170px; height: 40px; font: inherit; font-size: 16px; color: var(--ink);
+  padding: 0 32px 0 14px; border: 1px solid var(--axis); border-radius: 999px; appearance: none; -webkit-appearance: none; cursor: pointer; text-overflow: ellipsis;
+  background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%237f8da6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 13px center; }
+.filters select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.count-line { margin: 0; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.more { min-height: 48px; border-radius: 14px; border-color: var(--axis); font-weight: 600; }
 
 /* ---------- 每日 ---------- */
 .days { display:flex; flex-direction:column; gap: 10px; }
@@ -259,7 +271,7 @@ footer { margin-top: 40px; font-size: 12px; color: var(--muted); text-align:cent
 #lock .pw button:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); }
 #lock button[type=submit] { background: var(--ink); color: var(--surface); border-color: var(--ink); border-radius: 8px; padding: 8px 12px; }
 #lock button[disabled] { opacity: .6; cursor: progress; }
-.err { color: var(--critical); }
+.err { color: var(--err); }
 .top .actions { display:flex; gap: 8px; }
 /* 課後筆記 */
 .note { grid-column: 2; font-size: 13.5px; display:flex; flex-direction:column; gap: 6px; }
@@ -273,19 +285,20 @@ footer { margin-top: 40px; font-size: 12px; color: var(--muted); text-align:cent
 .note textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .note-bar { display:flex; gap: 8px; align-items:center; flex-wrap: wrap; }
 .note-bar .count { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; margin-right: auto; }
-.note-bar .count.over { color: var(--critical); }
-.note-bar .err { color: var(--critical); font-size: 12.5px; }
+.note-bar .count.over { color: var(--err); }
+.note-bar .err { color: var(--err); font-size: 13px; }
 .note-bar .primary { background: var(--ink); color: var(--surface); border-color: var(--ink); }
 .note-bar button[disabled] { opacity: .5; cursor: default; }
-.today .acts { grid-column: 2; display:flex; flex-direction:column; gap: 8px; margin-top: 6px;
-               padding-top: 10px; border-top: 1px solid var(--grid); }
+.today .acts { display:flex; flex-direction:column; gap: 10px; margin-top: 14px; }
 .today .acts .act { margin-top: 0; }
-.today .src { grid-column: 2; font-size: 12px; color: var(--muted); }
-/* 明日課表（今日狀態卡片裡） */
-.today .tmr { grid-column: 2; display:flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; font-size: 14px;
-              margin-top: 6px; padding-top: 10px; border-top: 1px solid var(--grid); }
+.act.bare { grid-template-columns: 1fr; }
+.act.bare details, .act.bare .note { grid-column: 1; }
+.today .src { display:flex; flex-wrap:wrap; align-items:center; gap: 4px 10px; font-size: 12.5px; color: var(--muted); }
+/* 明日課表：緊接在今天下面 */
+.today .tmr { display:flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; font-size: 15px; padding-top: 14px; border-top: 1px solid var(--grid); }
 .today .tmr .k { font-weight: 650; }
-.today .tmr .d { color: var(--muted); font-variant-numeric: tabular-nums; }
+.today .tmr .d { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.today .tmr .badge { font-size: 15px; }
 .today .tmr .t { color: var(--ink-2); flex: 1 1 260px; }
 
 /* 接下來的課表 */
@@ -377,16 +390,38 @@ main.swap > :not(.top):not(.cycles):not(.dock) { animation: rise .4s both; }
 @keyframes rise { from { opacity: 0; transform: translateY(10px); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .comet button { transform: none; } }
 @media (max-width: 720px) { .finish, .finish.pic { grid-template-columns: 1fr; padding: 22px 18px; } .comet { max-width: 270px; width: 100%; margin: 0 auto; } }
+/* 手機與觸控：今日卡片一欄、週統計一週一張、按得到的東西至少 40px 高 */
+@media (max-width: 720px) {
+  .today { grid-template-columns: minmax(0, 1fr); padding: 14px 16px 12px; gap: 14px; }
+  .today .facts { gap: 8px 24px; }
+  table.weeks, table.weeks tbody { display: block; }
+  table.weeks thead { display: none; }
+  table.weeks tr { display: grid; grid-template-columns: 1fr auto; gap: 5px 14px; padding: 13px 14px; }
+  table.weeks td, table.weeks td.strip { padding: 0; width: auto; }
+  table.weeks .c-wk { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 10px; }
+  table.weeks .strip, table.weeks .notes { grid-column: 1 / -1; }
+  table.weeks .c-load { grid-column: 1 / -1; display: flex; gap: 0 12px; font-size: 13.5px; color: var(--ink-2); }
+  table.weeks .lb { display: inline; } table.weeks td:empty { display: none; } .c-load .sub { color: inherit; font-size: inherit; }
+}
+@media (max-width: 720px), (pointer: coarse) {
+  .top button, .tbl-btn, .note-btn, .note-bar button { min-height: 40px; }
+  .chart .tbl-btn { padding: 0 14px; font-size: 13px; }
+  .legend .has-info { display: inline-flex; align-items: center; min-height: 40px; }
+  .early .has-info { display: inline-block; padding: 12px 8px; margin: -12px -8px; }      /* 看起來一樣大，但好按 */
+  .act summary { min-height: 40px; display: flex; align-items: center; gap: 6px; font-size: 13.5px; }
+  .later > summary { min-height: 44px; display: flex; align-items: center; }
+}
 @media (max-width: 560px) {
-  main { padding: 16px 12px 88px; }
+  main { padding: 12px 12px 88px; }
+  .hero { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .hero .tile { padding: 12px 14px; } .hero .tile .value { font-size: 24px; }
+  .hero .tile.count, .hero:not(.now) .tile:last-child:nth-child(odd), .hero.now .tile:last-child:nth-child(even) { grid-column: 1 / -1; }
   .cycles { width: 100%; } .cycles a { min-width: 0; padding: 8px 10px 9px; } .cycles a span { white-space: normal; }
-  .tile.count { grid-column: auto; }
   .finish dl { justify-content: space-between; gap: 0 12px; } .finish dd { font-size: 20px; }
   .dock button { padding: 9px 11px; }
   .act { grid-template-columns: 1fr; }
   .act details { grid-column: 1; }
   .note { grid-column: 1; }
-  .today .acts, .today .src, .today .tmr { grid-column: 1; }
   .sd { grid-template-columns: 40px 64px 1fr auto; padding-left: 10px; padding-right: 10px; }
   .sd .ds { grid-column: 2 / -1; }
   .wk .wnote { padding-left: 14px; }
@@ -414,20 +449,17 @@ main.swap > :not(.top):not(.cycles):not(.dock) { animation: rise .4s both; }
 
 <main id="app-root" hidden>
   <div class="top">
-    <div>
-      <h1>訓練日誌</h1>
-      <div class="range" id="range"></div>
-    </div>
+    <h1>訓練日誌</h1>
     <div class="actions">
       <button id="lock-btn" type="button" title="忘記這台裝置記住的密碼" hidden>鎖定</button>
-      <button id="theme" type="button" title="切換深淺色">◐ 自動</button>
+      <button id="theme" type="button">淺色</button>
     </div>
   </div>
 
   <nav class="cycles" id="cycles" aria-label="備賽週期"></nav>
-  <div class="cy-head" id="cy-head"></div>
 
-  <div id="now-today"><div class="card today glow" id="today" hidden></div></div>
+  <div id="now-today"><section class="card today glow" id="today" aria-label="今日狀態" hidden></section></div>
+  <div class="cy-head" id="cy-head"></div>
   <div id="finish"></div>
   <div class="hero" id="hero"></div>
   <div class="paces" id="paces"></div>
@@ -437,11 +469,11 @@ main.swap > :not(.top):not(.cycles):not(.dock) { animation: rise .4s both; }
     <div class="sched" id="schedule"></div>
   </div>
 
-  <h2 id="weekly">週統計 <small>點一列可篩選下面的每日明細</small></h2>
+  <h2 id="weekly">週統計 <small>點一週，下面就只看那一週</small></h2>
   <div class="legend" id="class-legend"></div>
-  <div class="card tablewrap"><table class="weeks" id="weeks"></table></div>
+  <div class="card weeks-card"><table class="weeks" id="weeks"></table></div>
 
-  <h2 id="trend">趨勢</h2>
+  <h2 id="trend">趨勢 <small id="trend-note"></small></h2>
   <div class="charts" id="charts"></div>
 
   <h2 id="daily">每日明細</h2>
@@ -461,7 +493,6 @@ main.swap > :not(.top):not(.cycles):not(.dock) { animation: rise .4s both; }
 (async function gate() {
   // app 程式碼在這段後面；記住金鑰那條路解密很快，要等整份文件讀完再啟動
   if (document.readyState === "loading") await new Promise((r) => document.addEventListener("DOMContentLoaded", r, { once: true }));
-  try { const t = localStorage.getItem("theme"); if (t && t !== "auto") document.documentElement.setAttribute("data-theme", t); } catch (_) {}
   let raw = JSON.parse(document.getElementById("digest-data").textContent);
   const KEY = "digest-key";
   const REMEMBER_DAYS = 3;          // 超過這麼多天沒打開，就要重新輸入密碼（每次打開重新起算）
@@ -591,6 +622,7 @@ const pace = (s) => (!s || s <= 0) ? "--" : `${Math.floor(Math.round(s) / 60)}:$
 const clock = (s) => (!s) ? "--" : `${String(Math.floor(Math.round(s) / 60)).padStart(2, "0")}:${String(Math.round(s) % 60).padStart(2, "0")}`;
 const hm = (s) => (!s) ? "--" : `${Math.floor(s / 3600)}:${String(Math.floor((s % 3600) / 60)).padStart(2, "0")}`;
 const md = (iso) => `${iso.slice(5, 7)}/${iso.slice(8, 10)}`;
+const ymd = (iso) => iso.split("-").map(Number).join("/");
 const n0 = (v) => (v == null) ? "--" : String(Math.round(v) + 0);
 const n1 = (v) => (v == null) ? "--" : (Math.round(v * 10) / 10).toFixed(1);
 const g = (v) => (v == null) ? "--" : String(+v.toFixed(2));
@@ -613,23 +645,23 @@ const svgEl = (tag, attrs = {}) => {
 const daysAsc = [...DATA.days].sort((a, b) => a.date < b.date ? -1 : 1);
 
 // ---------- 主題 ----------
+// 預設深色；按右上角可以換成淺色，這台裝置會記住
 (function theme() {
-  const btn = document.getElementById("theme");
-  const modes = [["auto", "◐ 自動"], ["light", "○ 淺色"], ["dark", "● 深色"]];
-  let mode = "auto";
-  try { mode = localStorage.getItem("theme") || "auto"; } catch (_) {}
-  const apply = () => {
-    if (mode === "auto") document.documentElement.removeAttribute("data-theme");
-    else document.documentElement.setAttribute("data-theme", mode);
-    btn.textContent = modes.find(m => m[0] === mode)[1];
+  const btn = document.getElementById("theme"), root = document.documentElement;
+  const isLight = () => root.getAttribute("data-theme") === "light";
+  const sync = () => {
+    btn.textContent = isLight() ? "深色" : "淺色";
+    btn.setAttribute("aria-label", `換成${btn.textContent}`);
+    document.querySelector('meta[name="theme-color"]').content = isLight() ? "#f5f7fb" : "#070d18";
   };
   btn.addEventListener("click", () => {
-    mode = modes[(modes.findIndex(m => m[0] === mode) + 1) % modes.length][0];
-    try { localStorage.setItem("theme", mode); } catch (_) {}
-    apply();
+    const next = isLight() ? "dark" : "light";
+    root.setAttribute("data-theme", next);
+    try { localStorage.setItem("theme", next); } catch (_) {}
+    sync();
     renderCharts();          // SVG 用的顏色是 CSS 變數，重畫一次讓提示框跟上
   });
-  apply();
+  sync();
 })();
 
 // ---------- 檔頭 ----------
@@ -638,7 +670,7 @@ const ICU = DATA.icu || null;
 const icuFetch = (path, opts = {}) => fetch("https://intervals.icu/api/v1" + path, {
   ...opts,
   headers: { Authorization: "Basic " + btoa("API_KEY:" + ICU.key), "Content-Type": "application/json" },
-});
+}).catch(() => { throw new Error("連不上 Intervals.icu"); });
 // 時間一律用台灣時間，不管手機設定在哪個時區
 const twNow = () => new Date(Date.now() + 8 * 3600e3);
 const twDate = () => twNow().toISOString().slice(0, 10);
@@ -693,7 +725,6 @@ function computeToday(rows, today, R, prevDayClasses) {
   for (let b = 1; !dataDate && b < 4; b++) if (has(W.get(addDays(today, -b)))) dataDate = addDays(today, -b);
   const w = dataDate ? W.get(dataDate) : null;
   const signals = [], reasons = [];
-  const sgn = (v) => (v >= 0 ? "+" : "") + Math.round(v);
 
   let rise = null;
   if (w && w.restingHR != null) {
@@ -701,7 +732,8 @@ function computeToday(rows, today, R, prevDayClasses) {
     if (prev.length) {
       const avg = prev.reduce((a, b) => a + b, 0) / prev.length;
       rise = w.restingHR - avg;
-      signals.push({ name: "靜止心率", value: String(w.restingHR), ref: `7 日 ${Math.round(avg)}，${sgn(rise)}`, note: "",
+      const diff = Math.round(rise), word = diff === 0 ? "持平" : `${diff > 0 ? "高" : "低"} ${Math.abs(diff)}`;
+      signals.push({ name: "靜止心率", value: String(w.restingHR), ref: `7 日平均 ${Math.round(avg)}，${word}`, note: "",
         light: rise >= R.rhr_red ? "red" : rise >= R.rhr_yellow ? "yellow" : "green" });
     } else signals.push({ name: "靜止心率", value: String(w.restingHR), ref: "7 日平均不足", light: "gray", note: "" });
   } else signals.push({ name: "靜止心率", value: "--", ref: "沒有資料", light: "gray", note: "" });
@@ -770,7 +802,11 @@ function computeToday(rows, today, R, prevDayClasses) {
   if (base.length && w && hrv7.get(dataDate) != null && hrv7.get(dataDate) < base[0]) {
     let s7 = 0;
     while (true) { const v = hrv7.get(addDays(dataDate, -s7)); if (v != null && v < base[0]) s7++; else break; }
-    if (s7 >= R.hrv_streak7_days) weekNote = `HRV 7 日平均 ${hrv7.get(dataDate).toFixed(1)} 已連續 ${s7} 天低於基線 ${base[0]} — ${A.streak7 || "考慮減量"}`;
+    if (s7 >= R.hrv_streak7_days) {
+      const deload = (R.deload_weeks || []).find(([from, to]) => from <= today && today <= to);     // 這週本來就在減量
+      weekNote = `HRV 7 日平均 ${(Math.round(hrv7.get(dataDate) * 10) / 10).toFixed(1)} 已連續 ${s7} 天低於基線 ${base[0]} — ` +
+        (deload ? `這週本來就是${deload[2]}週，照課表就好，不用再減` : A.streak7 || "考慮減量");
+    }
   }
   return { date: today, weekday: weekdayOf(today), data_date: dataDate, light, headline, prescription,
            reasons, signals, session, week_note: weekNote };
@@ -805,44 +841,103 @@ function tomorrowRow() {
     el("span", { class: "t", text: p.desc }));
 }
 
-function renderToday(t, src, acts) {
+// 今天的配速與心率範圍。長跑以 E 為主，尾段的配速寫在課表說明裡
+function paceFacts(type) {
+  const P = (CYCLES.find((c) => c.id === DATA.current_cycle) || {}).paces || {}, p = P[type === "L" ? "E" : type];
+  if (!p) return [];
+  const main = ["M", "T", "I", "R"].includes(type) ? "主課表段" : "";
+  const v = p.target || [p.min, p.max].filter(Boolean).join("–");
+  return [v ? [`${main}配速`, v, "/km"] : null,
+          p.hr && p.hr.length === 2 ? [`${main}心率`, p.hr.join("–"), ""] : null].filter(Boolean);
+}
+
+// 還沒練：今天要練什麼。燈號與處方的規則都在 computeToday，這裡只決定畫面上的大字
+function todayPlan(t) {
+  const R = DATA.today_rules || {}, s = t.session, type = s && s.type;
+  const race = (R.races || {})[t.date], goal = (CYCLES.find((c) => c.id === DATA.current_cycle) || {}).race;
+  const p = sessionParts(s, race);
+  if (race) return { cls: "TEST", name: "比賽日", km: p.km, facts: goal && goal.date === t.date ? paceFacts("race") : [], desc: t.prescription };
+  if (t.light === "red") return { cls: "OFF", name: "休息", desc: t.prescription, was: p };
+  if (t.light === "yellow" && (R.quality_types || []).includes(type))
+    return { cls: "E", name: "輕鬆跑", km: (/E (\d+ 分)/.exec(t.prescription) || [])[1] || "", facts: paceFacts("E"), desc: t.prescription, was: p };
+  if (!s) return { cls: null, name: "沒有排課", desc: t.prescription };
+  if (type === "OFF") return { cls: "OFF", name: "休息", desc: p.desc };
+  return { cls: type, name: p.name, km: p.km, facts: paceFacts(type), desc: t.light === "yellow" ? t.prescription : p.desc };
+}
+
+// 練完了：大字換成實際跑的（以跑了什麼為準），課表放在下面對照
+function todayDone(t, acts) {
+  const runs = (acts || []).filter((a) => a.is_run);
+  const km = runs.reduce((x, a) => x + a.km, 0), planned = t.session ? +t.session.km || 0 : 0;
+  if (!runs.length || km < planned / 2) return null;                 // 只上傳了熱身那一小段，還不算練完
+  const main = runs.reduce((x, a) => (a.km > x.km ? a : x)), secs = runs.reduce((x, a) => x + a.seconds, 0);
+  const withHr = runs.filter((a) => a.hr_avg), hrSecs = withHr.reduce((x, a) => x + a.seconds, 0);
+  const max = Math.max(...runs.map((a) => a.hr_max || 0)), load = runs.reduce((x, a) => x + (a.load || 0), 0);
+  const p = sessionParts(t.session, ((DATA.today_rules || {}).races || {})[t.date]);
+  const page = DATA.days.find((d) => d.date === t.date);
+  const compared = page && page.deviation && runs.every((r) => page.activities.some((a) => a.id === r.id));
+  return {
+    cls: main.cls === "RUN" ? null : main.cls, name: main.cls === "RUN" ? "跑步" : label(main.cls), km: `${n1(km)}km`, single: runs.length === 1 ? main : null,
+    facts: [["配速", pace(secs / km), "/km"], hrSecs ? ["平均心率", String(Math.round(withHr.reduce((x, a) => x + a.hr_avg * a.seconds, 0) / hrSecs)), ""] : null,
+            max ? ["最高心率", String(max), ""] : null, load ? ["負荷", String(load), ""] : null].filter(Boolean),
+    desc: compared ? `對照課表：${page.deviation}` : `課表：${[p.name, p.km].filter(Boolean).join(" ")}${p.desc && p.desc !== p.name ? ` — ${p.desc}` : ""}`,
+  };
+}
+
+function renderToday(t, { src, acts, retry } = {}) {
   const box = document.getElementById("today");
-  box.replaceChildren();
-  const LAMP = { green: ["✓", "照課表"], yellow: ["!", "降級"], red: ["✕", "休息"], gray: ["?", "沒資料"] };
-  const [icon, word] = LAMP[t.light] || LAMP.gray;
-  const stale = t.data_date && t.data_date !== t.date ? `（今天的晨間資料還沒同步，先用 ${md(t.data_date)} 的）` : "";
-  const sess = t.session;
-  box.append(...[
-    el("div", { class: "lamp" }, el("i", { class: `light-${t.light}`, "aria-hidden": "true", text: icon }), el("span", { text: word })),
+  const LAMP = { green: ["✓", "照課表", "--good"], yellow: ["!", "降級", "--warn"], red: ["✕", "休息", "--critical"], gray: ["?", "沒有晨間資料", "--c0"] };
+  const done = todayDone(t, acts), v = done || todayPlan(t);
+  const [icon, word, lamp] = done ? ["✓", "已完成", "--good"] : LAMP[t.light] || LAMP.gray;
+  const stale = t.data_date && t.data_date !== t.date;
+  const big = /^([\d.]+)(.*)$/.exec(v.km || "");
+  const notes = [
+    stale ? `今天的晨間資料還沒同步，先用 ${md(t.data_date)} 的` : null,
+    ...(t.light === "gray" ? [] : t.reasons), t.week_note ? `本週：${t.week_note}` : null].filter(Boolean);
+  const blocks = (acts || []).map((a) => activityBlock(a, { bare: !!(done && done.single && a.id === done.single.id) })).filter((b) => b.childElementCount);
+  box.style.setProperty("--day", v.cls && v.cls !== "OFF" ? color(v.cls) : "var(--c0)");
+  box.replaceChildren(...[
+    el("div", { class: "head" },
+      el("span", { class: "when", text: `今天 ${md(t.date)} ${t.weekday}` }),
+      el("span", { class: `state ${done ? "" : t.light}`, style: `--lamp: var(${lamp})` }, el("i", { "aria-hidden": "true", text: icon }), word)),
     el("div", {},
-      el("div", { class: "when", text: `今日狀態 · ${md(t.date)} ${t.weekday}${stale}` }),
-      el("div", { class: "rx" }, el("b", { text: t.headline }), `　${t.prescription}`),
-      sess && t.light !== "green" && sess.desc ? el("div", { class: "when", text: `原本課表：${sess.desc}` }) : null),
-    el("div", { class: "sigs" }, ...t.signals.map(sg =>
-      el("span", { class: "sig", title: sg.note || sg.ref },
-        el("i", { class: `light-${sg.light}` }),
-        el("span", { class: "nm" }, `${sg.name} `, el("b", { text: sg.value })),
-        el("span", { class: "muted", text: `（${sg.ref}${sg.note ? "，" + sg.note : ""}）` })))),
-    (t.reasons.length || t.week_note) ? el("div", { class: "why" },
-      ...t.reasons.map(r => el("div", {}, el("span", { class: "muted", text: "·" }), el("span", { text: r }))),
-      t.week_note ? el("div", {}, el("span", { class: "muted", text: "·" }), el("span", { text: `本週：${t.week_note}` })) : null) : null,
+      el("h2", { class: "big" }, v.cls && v.cls !== "OFF" ? el("i", { "aria-hidden": "true" }) : null, v.name, v.km ? el("span", { text: big ? `${big[1]} ${big[2].trim()}` : v.km }) : null),
+      v.facts && v.facts.length ? el("dl", { class: "facts" }, ...v.facts.map(([k, val, unit]) =>
+        el("div", {}, el("dt", { text: k }), el("dd", {}, val, unit ? el("small", { text: unit }) : null)))) : null,
+      v.desc ? el("p", { class: "desc", text: v.desc }) : null,
+      v.was && v.was.cls && v.was.cls !== "OFF" ? el("p", { class: "was", text: `原本課表：${[v.was.name, v.was.km].filter(Boolean).join(" ")}${v.was.desc ? ` — ${v.was.desc}` : ""}` }) : null,
+      blocks.length ? el("div", { class: "acts" }, ...blocks) : null),
+    el("div", {},
+      el("div", { class: "sigs" }, ...t.signals.map((sg) => el("div", { class: "sig" },
+        el("div", { class: "nm" }, el("i", { class: `light-${sg.light}`, "aria-hidden": "true" }), sg.name),
+        el("b", { text: sg.value }),
+        el("div", { class: "ref", title: sg.ref }, ...(sg.value === "未填" ? ["填在 intervals.icu"] : [...sg.ref.split("，"), sg.note].filter(Boolean))
+          .map((x) => el("span", { text: x })))))),
+      notes.length ? el("div", { class: "why" }, ...notes.map((x) => el("div", { text: x }))) : null),
     tomorrowRow(),
-    acts && acts.length ? el("div", { class: "acts" }, ...acts) : null,
-    el("div", { class: "src", text: src }),
+    el("div", { class: "src" }, src, retry ? el("button", { type: "button", class: "note-btn", text: "再抓一次", onclick: retry }) : null),
   ].filter(Boolean));
   box.hidden = false;
 }
 
+// 網頁裡已有的晨間資料，排成跟 Intervals.icu 一樣的格式，給 computeToday 用
+const pageRows = () => DATA.days.filter((d) => d.wellness).map((d) => {
+  const w = d.wellness, row = { id: d.date, hrv: w.hrv, restingHR: w.resting_hr, comments: w.illness };
+  for (const [k, l] of DATA.today_rules.subjective_fields || []) if (w.subjective && w.subjective[l] != null) row[k] = w.subjective[l];
+  return row;
+});
+const shown = { date: null, at: 0 };        // 今日卡片現在顯示哪一天、什麼時候抓的
+
 async function initToday() {
   if (!DATA.today) return;
-  const built = document.getElementById("gen-at").textContent;
-  const todayIso = twDate();
-  const fromPage = DATA.today.date === todayIso;
-  const pageActs = (DATA.days.find((d) => d.date === todayIso) || { activities: [] }).activities;
-  const actBlocks = (list) => list.map((a) => activityBlock(a, { compact: true }));
-  renderToday(DATA.today, fromPage ? `資料：網頁產生時（${built}，台灣時間）` : `資料：${built} 產生的網頁，${ICU ? "正在抓今天的資料…" : "今天的資料要等網頁重新產生"}`,
-    fromPage ? actBlocks(pageActs) : []);
-  if (!ICU || !DATA.today_rules) return;
+  const R = DATA.today_rules, built = document.getElementById("gen-at").textContent, todayIso = twDate();
+  const pageDay = DATA.days.find((d) => d.date === todayIso), pageActs = pageDay ? pageDay.activities : [];
+  const prevDay = DATA.days.find((d) => d.date === addDays(todayIso, -1)), prevCls = prevDay ? prevDay.activities.map((a) => a.cls) : [];
+  // 網頁如果是昨天產生的，DATA.today 就是昨天；改用同一套規則算出「今天」，不會再顯示昨天的狀態
+  const local = DATA.today.date === todayIso || !R ? DATA.today : computeToday(pageRows(), todayIso, R, prevCls);
+  Object.assign(shown, { date: todayIso, at: Date.now() });
+  renderToday(local, { src: ICU && R ? "正在抓今天的資料…" : `資料：${built} 產生的網頁`, acts: pageActs });
+  if (!ICU || !R) return;
   try {
     const q = `oldest=${addDays(todayIso, -21)}&newest=${todayIso}`;
     const [wr, ar] = await Promise.all([
@@ -850,13 +945,11 @@ async function initToday() {
       icuFetch(`/athlete/${encodeURIComponent(ICU.athlete)}/activities?oldest=${todayIso}&newest=${todayIso}` +
                "&fields=id,start_date_local,type,name,distance,moving_time,average_heartrate,max_heartrate,icu_training_load,description"),
     ]);
-    if (!wr.ok || !ar.ok) throw new Error(`HTTP ${wr.status}/${ar.status}`);
+    if (!wr.ok || !ar.ok) throw new Error(`Intervals.icu 回應 ${wr.status}/${ar.status}`);
     const rows = await wr.json(), raw = await ar.json();
-    const prevDay = DATA.days.find((d) => d.date === addDays(todayIso, -1));
-    const t = computeToday(rows, todayIso, DATA.today_rules, prevDay ? prevDay.activities.map((a) => a.cls) : []);
+    const t = computeToday(rows, todayIso, R, prevCls);
     // 今天的訓練：網頁產生時已分類的用網頁的；剛跑完、網頁還沒有的，抓分段當場分類
-    const runTypes = DATA.today_rules.run_types || [];
-    const C = DATA.today_rules.classify;
+    const runTypes = R.run_types || [], C = R.classify;
     const acts = await Promise.all(raw.map(async (r) => {
       const known = pageActs.find((a) => a.id === r.id);
       if (known) return known;
@@ -878,11 +971,18 @@ async function initToday() {
         description: (r.description || "").trim() || null, cls, work_laps: laps, flags: [], live: isRun,
       };
     }));
-    renderToday(t, `資料：即時（${md(todayIso)} ${twClock()} 從 Intervals.icu 抓，台灣時間）`, actBlocks(acts));
+    renderToday(t, { src: `即時資料：${md(todayIso)} ${twClock()} 從 Intervals.icu 抓`, acts });
   } catch (e) {
-    renderToday(DATA.today, `資料：網頁產生時（${built}）· 即時資料抓不到（${e.message}）`, fromPage ? actBlocks(pageActs) : []);
+    renderToday(local, { src: `抓不到即時資料（${e.message}），先用 ${built} 產生的網頁。`, acts: pageActs, retry: initToday });
   }
 }
+// 手機上網頁常常一直開著：切回來時如果已經換日，或超過 10 分鐘，就重抓一次（正在寫筆記時不動）
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden || !shown.date || document.querySelector("#app-root textarea")) return;
+  const newDay = shown.date !== twDate();
+  if (newDay) { renderSchedule(); renderHeader(); }
+  if (newDay || Date.now() - shown.at > 600e3) initToday();
+});
 
 // ---------- 備賽週期：每場比賽一頁 ----------
 // 換頁時，檔頭、週統計、趨勢圖、每日明細全部只用那個週期的資料；
@@ -902,7 +1002,7 @@ function renderCycleNav() {
     nav.append(el("i", { class: "pill" }), ...[...CYCLES].reverse().map((c) =>           // 最新的在最左邊
       el("a", { href: `#${c.id}` },
         el("b", { text: c.name }),
-        el("span", { text: `${STATUS[c.status]} · 比賽 ${(c.race ? c.race.date : c.end).replaceAll("-", "/")}` }))));
+        el("span", { text: `${STATUS[c.status]} · 比賽 ${ymd(c.race ? c.race.date : c.end)}` }))));
     new ResizeObserver(movePill).observe(nav);
   }
   for (const a of nav.querySelectorAll("a")) {
@@ -1028,7 +1128,6 @@ const tile = (labelText, value, unit, ...subs) => el("div", { class: "card tile 
 
 function renderHeader() {
   const done = CY.status === "done", race = CY.race, sm = CY.summary;
-  document.getElementById("range").textContent = `目前：${(CYCLES.find((c) => c.id === DATA.current_cycle) || CY).name}週期`;
   document.getElementById("cy-head").replaceChildren(...[
     el("h2", {}, `${CY.name}週期`, el("small", { text: `${CY.start.replaceAll("-", "/")} ～ ${CY.end.replaceAll("-", "/")}${sm ? ` · ${sm.weeks_total} 週` : ""}` })),
     CY.note ? el("p", { text: CY.note }) : null,
@@ -1048,7 +1147,8 @@ function renderHeader() {
       race.note ? el("div", { class: "sub", text: race.note }) : null));
   } else if (race) {
     const total = sm ? sm.weeks_total : 0, nowN = CY.current_week ? CY.current_week.n : 0;
-    const t = tile(race.name, CY.days_left, "天後", [goalText, md(race.date)].filter(Boolean).join(" · "),
+    const left = Math.round((Date.parse(race.date) - Date.parse(twDate())) / 864e5);      // 用打開網頁的當天算，不用產生網頁的那天
+    const t = tile(race.name, left > 0 ? left : left === 0 ? "今天" : "已比完", left > 0 ? "天後" : null, [goalText, md(race.date)].filter(Boolean).join(" · "),
       total ? el("div", { class: "steps", role: "img", "aria-label": `第 ${nowN} 週，共 ${total} 週` },
         ...Array.from({ length: total }, (_, i) => el("i", { class: i + 1 < nowN ? "done" : i + 1 === nowN ? "now" : "" }))) : null,
       total && nowN ? `第 ${nowN} 週，共 ${total} 週` : null);
@@ -1111,7 +1211,7 @@ function showCycle(id) {
   document.getElementById("now-today").hidden = !isNow;
   document.getElementById("now-schedule").hidden = !isNow;
   document.getElementById("dock-sched").hidden = !isNow;
-  if (!cycleWeeks().some((w) => weekKey(w) === state.week)) state.week = "all";
+  state.week = "recent"; shownDays = RECENT_DAYS;
   renderCycleNav(); renderHeader(); renderWeeks(); renderCharts(); renderFilters(); renderDays();
 }
 window.addEventListener("hashchange", () => { showCycle(location.hash.slice(1)); window.scrollTo(0, 0);
@@ -1123,6 +1223,7 @@ window.addEventListener("hashchange", () => { showCycle(location.hash.slice(1));
 // 依打開網頁當下的台灣日期，從今天往後列到 plan.json 排到的最後一天；更後面只有週期大綱
 function renderSchedule() {
   const S = DATA.schedule, box = document.getElementById("schedule");
+  box.replaceChildren();
   if (!S) { box.append(el("div", { class: "card empty", text: "沒有課表資料" })); return; }
   const today = twDate(), tomorrow = addDays(today, 1);
   const planned = Object.keys(S.sessions).filter((d) => d >= today).sort();
@@ -1174,8 +1275,11 @@ function renderSchedule() {
 }
 
 // ---------- 週統計 ----------
-const state = { week: "all", hideRest: false, flagsOnly: false, openLaps: false };
-try { Object.assign(state, JSON.parse(localStorage.getItem("filters") || "{}")); } catch (_) {}
+// week："recent"（預設，最近兩週）、"all"（全部）或某一週。每次打開都回到最近兩週，其他開關這台裝置會記住
+const state = { week: "recent", hideRest: false, flagsOnly: false, openLaps: false };
+const RECENT_DAYS = 14, MORE_DAYS = 28;
+let shownDays = RECENT_DAYS;                // 「最近兩週」目前往前展開到幾天
+try { Object.assign(state, JSON.parse(localStorage.getItem("filters") || "{}"), { week: "recent" }); } catch (_) {}
 const saveState = () => { try { localStorage.setItem("filters", JSON.stringify(state)); } catch (_) {} };
 
 function renderWeeks() {
@@ -1185,42 +1289,74 @@ function renderWeeks() {
   const table = document.getElementById("weeks");
   table.replaceChildren();
   table.append(el("thead", {}, el("tr", {},
-    ...["週", "日期", "跑量", "強度分布", "負荷", "CTL", "課表", "提醒"].map(h => el("th", { text: h })))));
+    ...["週", "跑量", "強度分布", "負荷", "課表與提醒"].map(h => el("th", { scope: "col", text: h })))));
   const body = el("tbody");
   for (const w of cycleWeeks()) {
     const seg = CLASS_ORDER.filter(c => (w.by_class[c] || 0) > 0);
     const bar = el("div", { class: "bar" }, ...seg.map(c => el("i", { style: `width:${w.by_class[c] / w.km * 100}%;background:${color(c)}`, title: `${label(c)} ${n1(w.by_class[c])} km` })));
     const txt = seg.map(c => `${c} ${n1(w.by_class[c])}`).join(" / ") || "—";
     const q = ["M", "T", "I", "R"].filter(c => (w.quality_km || {})[c]).map(c => `${c} ${n1(w.quality_km[c])}`).join(" / ");
-    const plan = w.plan_count ? `${w.plan_count} 課 ${g(w.plan_km)}km → ${w.done_count} 課 ${n1(w.done_km)}km` : "";
+    const plan = w.plan_count ? el("div", {}, el("span", { class: "lb", text: "課表 " }), `${w.plan_count} 課 ${g(w.plan_km)}km → 跑了 ${w.done_count} 課 ${n1(w.done_km)}km`) : null;
     const planNotes = [
       w.missed.length ? `未執行 ${w.missed.join("、")}` : null,
       w.extra.length ? `額外 ${w.extra.join("、")}` : null,
     ].filter(Boolean).join(" · ");
-    const kmCell = w.in_progress
-      ? el("td", { class: "num" }, el("b", { text: n1(w.km) }), el("span", { class: "muted", text: w.target_km ? ` / ${w.target_km}` : "" }))
-      : el("td", { class: "num" }, el("b", { text: n1(w.km) }));
-    const tr = el("tr", { "data-week": weekKey(w), tabindex: 0, role: "button" },
-      el("td", {}, el("b", { text: `W${w.n}` }), el("div", { class: "muted", style: "font-size:12px", text: w.phase })),
-      el("td", { class: "num", text: `${md(w.start)}–${md(w.end)}` }),
-      kmCell,
+    // 每一格都寫得出自己是什麼，手機上表頭收起來也看得懂
+    const tr = el("tr", { "data-week": weekKey(w) },
+      el("td", { class: "c-wk" }, el("button", { type: "button", class: "wkbtn" }, el("b", { text: `W${w.n}` }), ` ${w.phase}`),
+        el("div", { class: "sub", text: `${md(w.start)}–${md(w.end)}` })),
+      el("td", { class: "c-km" }, el("b", { text: n1(w.km) }), el("span", { class: "muted", text: w.in_progress && w.target_km ? ` / ${w.target_km} km` : " km" })),
       el("td", { class: "strip" }, bar, el("div", { class: "txt", text: txt }),
         q ? el("div", { class: "txt", title: "主課表段實際落在該配速的距離，quality_caps 用這個算", text: `質量段 ${q} km` }) : null),
-      el("td", { class: "num", text: w.in_progress ? "進行中" : String(w.load) }),
-      el("td", { class: "num", text: (w.ctl_start == null && w.ctl_end == null) ? "--" : `${n0(w.ctl_start)}→${n0(w.ctl_end)}` }),
-      el("td", { class: "notes" }, plan, planNotes ? el("div", { class: "muted", text: planNotes }) : null),
-      el("td", { class: "notes" }, ...w.warnings.map(x => el("div", { class: "flag serious" }, el("span", { class: "ico", text: "⚠" }), el("span", { text: x })))),
-    );
-    const pick = () => { state.week = state.week === weekKey(w) ? "all" : weekKey(w); saveState(); renderFilters(); renderDays(); document.getElementById("daily").scrollIntoView({ behavior: "smooth", block: "start" }); };
-    tr.addEventListener("click", pick);
-    tr.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
+      el("td", { class: "c-load" }, w.in_progress ? "進行中" : el("span", {}, el("span", { class: "lb", text: "負荷 " }), String(w.load)),
+        w.ctl_start == null && w.ctl_end == null ? null : el("div", { class: "sub", text: `CTL ${n0(w.ctl_start)}→${n0(w.ctl_end)}` })),
+      el("td", { class: "notes" }, plan, planNotes ? el("div", { class: "muted", text: planNotes }) : null,
+        ...w.warnings.map(x => el("div", { class: "flag serious" }, el("span", { class: "ico", "aria-hidden": "true", text: "⚠" }), el("span", { text: x })))));
+    tr.addEventListener("click", () => {          // 按鈕的點擊、Enter、空白鍵都會冒泡到這裡
+      pickWeek(state.week === weekKey(w) ? "recent" : weekKey(w));
+      renderFilters();
+      document.getElementById("daily").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
     body.append(tr);
   }
   table.append(body);
 }
 function syncWeekRows() {
-  for (const tr of document.querySelectorAll("table.weeks tbody tr"))
-    tr.setAttribute("aria-selected", tr.dataset.week === state.week ? "true" : "false");
+  for (const tr of document.querySelectorAll("table.weeks tbody tr")) {
+    const on = tr.dataset.week === state.week;
+    tr.classList.toggle("on", on);
+    tr.querySelector(".wkbtn").setAttribute("aria-pressed", String(on));
+  }
+}
+
+// 名詞說明（s.info）：滑鼠移上去、鍵盤 Tab 到、或手機點一下，就顯示
+function infoTips(card) {
+  const tip = el("div", { class: "info-tip", role: "tooltip", id: `info-${Math.random().toString(36).slice(2, 9)}`, hidden: "" });
+  let pinned = null;
+  const hide = () => { tip.hidden = true; pinned = null; };
+  const show = (item, info) => {
+    tip.replaceChildren(el("b", { text: info.title }),
+      ...info.lines.map((ln) => el("div", { class: ln.startsWith("＝") ? "f" : "", text: ln.replace(/^＝/, "") })),
+      ...(info.foot ? [el("div", { class: "foot", text: info.foot })] : []));
+    tip.hidden = false;
+    tip.style.left = `${Math.max(8, Math.min(item.offsetLeft, card.clientWidth - tip.offsetWidth - 8))}px`;
+    const under = item.closest(".facts > div") || item;      // 下面有數字的，說明放在數字下面
+    tip.style.top = `${under.offsetTop + under.offsetHeight + 6}px`;
+  };
+  INFO_HIDERS.push(() => { if (pinned) hide(); });
+  return { tip, label(name, info, key) {
+    const item = el("span", { class: "has-info", tabindex: "0", role: "button", "aria-describedby": tip.id },
+      key, el("span", { class: "nm", text: name }), el("span", { class: "qi", "aria-hidden": "true", text: "ⓘ" }));
+    item.addEventListener("mouseenter", () => show(item, info));
+    item.addEventListener("mouseleave", () => { if (pinned !== item) hide(); });
+    item.addEventListener("focus", () => show(item, info));
+    item.addEventListener("blur", hide);
+    item.addEventListener("click", (e) => {          // 手機沒有 hover：點一下顯示、再點一下收起
+      e.stopPropagation();
+      if (pinned === item) hide(); else { show(item, info); pinned = item; }
+    });
+    return item;
+  } };
 }
 
 // ---------- 圖表引擎：折線 / 點，十字線提示，表格檢視 ----------
@@ -1231,36 +1367,11 @@ function chart(container, spec) {
   const tblBtn = el("button", { class: "tbl-btn", type: "button", "aria-pressed": "false", text: "表格" });
   card.append(el("div", { class: "head" }, el("div", { class: "title" }, spec.title, spec.unit ? el("small", { text: spec.unit }) : null), tblBtn));
   if (spec.series.length >= 2) {
-    // 圖例可以帶說明（s.info）：滑鼠移上去、鍵盤 Tab 到、或手機點一下，就顯示
-    const tipId = `info-${Math.random().toString(36).slice(2, 9)}`;
-    const tip = el("div", { class: "info-tip", role: "tooltip", id: tipId, hidden: "" });
-    let pinned = null;
-    const showInfo = (item, info) => {
-      tip.replaceChildren(el("b", { text: info.title }),
-        ...info.lines.map((ln) => el("div", { class: ln.startsWith("＝") ? "f" : "", text: ln.replace(/^＝/, "") })),
-        info.foot ? el("div", { class: "foot", text: info.foot }) : null);
-      tip.hidden = false;
-      const left = Math.max(8, Math.min(item.offsetLeft, card.clientWidth - tip.offsetWidth - 8));
-      tip.style.left = `${left}px`;
-      tip.style.top = `${item.offsetTop + item.offsetHeight + 6}px`;
-    };
-    const hideInfo = () => { tip.hidden = true; pinned = null; };
+    const info = infoTips(card);
     card.append(el("div", { class: "legend" }, ...spec.series.map((s, i) => {
       const key = el("i", { class: s.kind === "dots" ? "key" : "key line", style: `background:${s.emphasis === false ? "var(--c0)" : s.color}` });
-      if (!s.info) return el("span", {}, key, s.name);
-      const item = el("span", { class: "has-info", tabindex: "0", role: "button", "aria-describedby": tipId },
-        key, el("span", { class: "nm", text: s.name }), el("span", { class: "qi", "aria-hidden": "true", text: "ⓘ" }));
-      item.addEventListener("mouseenter", () => showInfo(item, s.info));
-      item.addEventListener("mouseleave", () => { if (pinned !== item) hideInfo(); });
-      item.addEventListener("focus", () => showInfo(item, s.info));
-      item.addEventListener("blur", hideInfo);
-      item.addEventListener("click", (e) => {          // 手機沒有 hover：點一下顯示、再點一下收起
-        e.stopPropagation();
-        if (pinned === item) hideInfo(); else { showInfo(item, s.info); pinned = item; }
-      });
-      return item;
-    })), tip);
-    INFO_HIDERS.push(() => { if (pinned) hideInfo(); });
+      return s.info ? info.label(s.name, s.info, key) : el("span", {}, key, s.name);
+    })), info.tip);
   }
   const plot = el("div", { class: "plot", tabindex: 0, role: "img", "aria-label": spec.title });
   const dtWrap = el("div", { class: "datatable" });
@@ -1332,9 +1443,10 @@ function chart(container, spec) {
     svg.append(axis);
 
     // 系列：線 2px 圓角、點 r4 + 2px 表面環
-    spec.series.forEach((s, si) => {
+    const front = (s) => (s.emphasis === false ? 0 : 1);              // 陪襯的點先畫，主線才不會被蓋住
+    [...spec.series].sort((a, b) => front(a) - front(b)).forEach((s) => {
       const pts = s.points.filter(p => p[1] != null);
-      const ghost = s.emphasis === false;
+      const ghost = s.emphasis === false, small = ghost && pts.length > 30;
       const col = ghost ? "var(--c0)" : s.color;
       if (s.kind !== "dots") {
         let d = "", pen = false;
@@ -1351,8 +1463,8 @@ function chart(container, spec) {
       }
       if (s.kind === "dots" || s.kind === "both") {
         for (const p of pts) {
-          svg.append(svgEl("circle", { cx: x(p[0]), cy: y(p[1]), r: 6, fill: "var(--surface)" }));
-          svg.append(svgEl("circle", { cx: x(p[0]), cy: y(p[1]), r: 4, fill: col, opacity: ghost ? .8 : 1 }));
+          if (!small) svg.append(svgEl("circle", { cx: x(p[0]), cy: y(p[1]), r: 6, fill: "var(--surface)" }));
+          svg.append(svgEl("circle", { cx: x(p[0]), cy: y(p[1]), r: small ? 2.5 : 4, fill: col, opacity: ghost ? .8 : 1 }));
         }
       }
     });
@@ -1425,12 +1537,40 @@ const LOAD_INFO = {
     "正的：恢復得比較好；賽前減量會讓它回到正值。"] },
 };
 
+// 週期剛開始、資料不到兩週：畫成圖只有幾個點，直接列數字比較清楚。只用這個週期的資料，不混上一場比賽的
+const CHART_DAYS = 14;
+function renderEarly(box, wd) {
+  const latest = (k) => [...wd].reverse().find((d) => d.wellness[k] != null);
+  const val = (k) => { const d = latest(k); return d ? n0(d.wellness[k]) : "--"; };
+  const daily = (k) => wd.filter((d) => d.wellness[k] != null).map((d) => `${md(d.date)} ${n0(d.wellness[k])}`).join(" · ") || "還沒有資料";
+  const card = (title, unit, facts, ...lines) => {
+    const c = el("div", { class: "card chart early" }, el("div", { class: "title" }, title, unit ? el("small", { text: unit }) : null)), info = infoTips(c);
+    c.append(el("dl", { class: "facts" }, ...facts.map(([k, v, u, tip, col]) => el("div", {},
+      el("dt", {}, tip ? info.label(k, tip, el("i", { class: "key", style: `background:${col}` })) : k),
+      el("dd", {}, v, u ? el("small", { text: u }) : null)))), ...lines.map((x) => el("p", { text: x })), info.tip);
+    box.append(c);
+  };
+  const w0 = wd.length ? wd[0] : null, bl = CY.trends.hrv_baseline;
+  card("體能 / 疲勞 / 狀態", "CTL · ATL · TSB",
+    [["CTL 體能", val("ctl"), "", LOAD_INFO.ctl, "var(--c1)"], ["ATL 疲勞", val("atl"), "", LOAD_INFO.atl, "var(--c2)"], ["TSB 狀態", val("tsb"), "", LOAD_INFO.tsb, "var(--c3)"]],
+    ...(w0 && w0.wellness.ctl != null ? [`週期第一天（${md(w0.date)}）：${n0(w0.wellness.ctl)} / ${n0(w0.wellness.atl)} / ${n0(w0.wellness.tsb)}`] : []));
+  card("HRV", bl ? `ms · 基線 ${bl[0]}–${bl[1]}` : "ms", [["7 日平均", val("hrv7"), ""], ["最近一天", val("hrv"), ""]], `每天：${daily("hrv")}`);
+  card("靜止心率", "bpm", [["7 日平均", val("rhr7"), ""], ["最近一天", val("resting_hr"), ""]], `每天：${daily("resting_hr")}`);
+  const runs = cycleDaysAsc().flatMap((d) => d.activities.filter((a) => a.is_run && a.cls === "E" && a.pace_s && a.km >= (CY.trends.e_min_km || 0)).map((a) => [d.date, a]));
+  const e = runs.length ? runs[runs.length - 1][1] : null;
+  card("E 配速", "輕鬆跑", e ? [["最近一次", pace(e.pace_s), "/km"], ["平均心率", n0(e.hr_avg), ""]] : [["最近一次", "--", ""]],
+    runs.length ? `每次：${runs.map(([d, a]) => `${md(d)} ${pace(a.pace_s)}@${n0(a.hr_avg)}`).join(" · ")}` : "這個週期還沒有輕鬆跑");
+}
+
 function renderCharts() {
   INFO_HIDERS.length = 0;
   const box = document.getElementById("charts");
   box.replaceChildren();
   const wd = cycleDaysAsc().filter(d => d.wellness);
   const pick = (k) => wd.map(d => [d.date, d.wellness[k]]);
+  const early = CY.status !== "done" && wd.length < CHART_DAYS;
+  document.getElementById("trend-note").textContent = early ? `資料滿兩週（${md(addDays(CY.start, CHART_DAYS - 1))}）會換成趨勢圖` : "";
+  if (early) { renderEarly(box, wd); return; }
 
   chart(box, { title: "體能 / 疲勞 / 狀態", unit: "CTL · ATL · TSB", zero: true,
     series: [
@@ -1468,18 +1608,17 @@ function renderCharts() {
 }
 
 // ---------- 篩選列 ----------
+function pickWeek(value) { state.week = value; shownDays = RECENT_DAYS; syncWeekRows(); renderDays(); }
 function renderFilters() {
-  const box = document.getElementById("filters");
-  box.replaceChildren();
-  const weeks = el("div", { class: "grp" });
-  const chip = (key, text) => el("button", { type: "button", class: "chip", "aria-pressed": String(state.week === key), text,
-    onclick: () => { state.week = key; saveState(); renderFilters(); renderDays(); } });
-  weeks.append(chip("all", "全部"));
-  for (const w of cycleWeeks()) weeks.append(chip(weekKey(w), `W${w.n}`));
-  const toggle = (key, text) => el("label", { class: "check" },
-    el("input", { type: "checkbox", ...(state[key] ? { checked: "" } : {}), onchange: (e) => { state[key] = e.target.checked; saveState(); renderDays(); } }), text);
-  box.append(weeks, el("span", { class: "sep" }), el("div", { class: "grp" },
-    toggle("hideRest", "隱藏休息日"), toggle("flagsOnly", "只看有提醒的"), toggle("openLaps", "展開分段")));
+  const range = (w) => { const [, m1, d1] = w.start.split("-").map(Number), [, m2, d2] = w.end.split("-").map(Number); return `${m1}/${d1}–${m1 === m2 ? "" : `${m2}/`}${d2}`; };
+  const sel = el("select", { "aria-label": "要看哪幾天", onchange: (e) => pickWeek(e.target.value) },
+    el("option", { value: "recent", text: CY.status === "done" ? "最後兩週" : "最近兩週" }),
+    ...cycleWeeks().slice().reverse().map((w) => el("option", { value: weekKey(w), text: `W${w.n} ${range(w)}` })),
+    el("option", { value: "all", text: "全部" }));
+  sel.value = state.week;
+  const toggle = (key, text) => el("button", { type: "button", class: "chip", "aria-pressed": String(!!state[key]), text,
+    onclick: (e) => { state[key] = !state[key]; e.currentTarget.setAttribute("aria-pressed", String(state[key])); saveState(); renderDays(); } });
+  document.getElementById("filters").replaceChildren(sel, toggle("hideRest", "隱藏休息"), toggle("flagsOnly", "有提醒"), toggle("openLaps", "展開分段"));
   syncWeekRows();
 }
 
@@ -1488,15 +1627,32 @@ function weekOf(date) {
   const w = cycleWeeks().find(w => w.start <= date && date <= w.end);
   return w ? weekKey(w) : null;
 }
+const passes = (d) => !(state.hideRest && !d.activities.length) &&
+  !(state.flagsOnly && !(d.activities.some((a) => a.flags.length) || (d.hrv_note && !d.hrv_repeat && ["warn", "alert"].includes(d.hrv_level)) || d.deviation));
 function renderDays() {
-  const box = document.getElementById("days");
-  box.replaceChildren();
-  let days = cycleDays();
-  if (state.week !== "all") days = days.filter(d => weekOf(d.date) === state.week);
-  if (state.hideRest) days = days.filter(d => d.activities.length);
-  if (state.flagsOnly) days = days.filter(d => d.activities.some(a => a.flags.length) || (d.hrv_note && !d.hrv_repeat && ["warn", "alert"].includes(d.hrv_level)) || d.deviation);
-  if (!days.length) { box.append(el("div", { class: "card empty", text: "這個條件下沒有任何一天" })); return; }
-  for (const d of days) box.append(dayCard(d));
+  const box = document.getElementById("days"), all = cycleDays(), recent = state.week === "recent";
+  const scope = () => recent ? all.slice(0, shownDays) : state.week === "all" ? all : all.filter((d) => weekOf(d.date) === state.week);
+  const count = el("p", { class: "count-line", role: "status" });
+  const tally = () => {
+    const n = scope().length, hit = scope().filter(passes).length;
+    count.textContent = `${hit === n ? `顯示 ${n} 天` : `${n} 天裡有 ${hit} 天符合`}${recent && n < all.length ? `，這個週期共 ${all.length} 天` : ""}`;
+  };
+  // 往前多看：只在後面接上更早的，前面展開的分段、寫到一半的筆記都不會動到
+  const more = () => {
+    const left = all.length - shownDays;
+    if (!recent || left <= 0) return null;
+    const btn = el("button", { type: "button", class: "more", text: `看更早的紀錄（還有 ${left} 天）`, onclick: () => {
+      const older = all.slice(shownDays, shownDays + MORE_DAYS).filter(passes).map(dayCard);
+      shownDays += MORE_DAYS;
+      btn.replaceWith(...older, ...[more()].filter(Boolean));
+      tally();
+      if (older[0]) { older[0].tabIndex = -1; older[0].focus({ preventScroll: true }); }
+    } });
+    return btn;
+  };
+  const cards = scope().filter(passes).map(dayCard);
+  tally();
+  box.replaceChildren(count, ...(cards.length ? cards : [el("div", { class: "card empty", text: "這段期間沒有符合的日子" })]), ...[more()].filter(Boolean));
 }
 function dayCard(d) {
   const w = d.wellness;
@@ -1566,7 +1722,7 @@ function noteBlock(a) {
       save.disabled = true; save.textContent = "儲存中…"; err.textContent = "";
       try {
         const r = await icuFetch(`/activity/${encodeURIComponent(a.id)}`, { method: "PUT", body: JSON.stringify({ description: text }) });
-        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        if (!r.ok) throw new Error(`Intervals.icu 回應 ${r.status}`);
         noteStore.set(a.id, text);
         view();
       } catch (e) {
@@ -1591,7 +1747,7 @@ function activityBlock(a, opts = {}) {
   const stats = a.is_run
     ? el("span", { class: "stats" }, el("b", { text: `${n1(a.km)} km` }), ` · `, el("b", { text: `${pace(a.pace_s)}/km` }), ` · 均心 ${a.hr_avg ?? "--"} · 最高 ${a.hr_max ?? "--"} · 負荷 ${a.load ?? "--"}`)
     : el("span", { class: "stats" }, el("b", { text: a.name || a.sport }), ` · ${Math.round(a.seconds / 60)} 分 · 均心 ${a.hr_avg ?? "--"} · 最高 ${a.hr_max ?? "--"} · 負荷 ${a.load ?? "--"}`);
-  const block = el("div", { class: "act" }, badge, stats);
+  const block = opts.bare ? el("div", { class: "act bare" }) : el("div", { class: "act" }, badge, stats);
   if (a.work_laps.length) {
     const laps = el("table", { class: "laps" }, ...a.work_laps.map((l, i) => el("tr", {},
       el("td", { text: String(i + 1) }), el("td", { text: clock(l.seconds) }), el("td", { text: `${(l.meters / 1000).toFixed(2)} km` }),
